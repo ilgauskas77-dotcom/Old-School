@@ -1,0 +1,82 @@
+/* Self-contained intro only. Each letter has one fixed-width 3D flip slot. */
+.spv-intro[hidden]{display:none}
+.spv-intro:not([hidden]),html.spv-intro-pending .spv-intro{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 50% 44%,#162a45,#0a1729 55%,#050e1c);color:#fff;font-family:system-ui,-apple-system,sans-serif}
+html.spv-intro-pending .spv-intro[hidden]{display:grid!important}
+html.spv-intro-pending .spv-intro-skip{visibility:hidden}
+.spv-intro.spv-intro-out{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,visibility .35s}
+.spv-intro-stage{width:100%;box-sizing:border-box;padding:20px;text-align:center}
+.spv-intro .flip-logo{display:flex;align-items:center;justify-content:center;white-space:nowrap;height:135px;font-size:clamp(62px,14vw,104px);font-weight:900;line-height:1;letter-spacing:0}
+.spv-intro .flip-unit{display:inline-block;position:relative;width:.78em;height:1.18em;perspective:700px;flex:none}
+.spv-intro .flip-inner{display:block;position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(0deg);transition:transform .58s ease-in-out .09s}
+.spv-intro .flip-unit:nth-of-type(3) .flip-inner{transition-delay:.14s}
+.spv-intro .flip-unit:nth-of-type(5) .flip-inner{transition-delay:.19s}
+.spv-intro.flip-start .flip-inner{transform:rotateY(180deg)}
+.spv-intro .flip-front,.spv-intro .flip-back{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.spv-intro .flip-back{transform:rotateY(180deg)}
+.spv-intro .flip-dot{display:inline-block;flex:none;width:.24em;text-align:center;color:#f4bd2b}
+.spv-intro .flip-tagline{margin:18px auto 0;min-height:28px;font-size:clamp(14px,3.5vw,20px);font-weight:700;letter-spacing:.035em;opacity:0;transform:translateY(8px);transition:opacity .55s,transform .55s}
+.spv-intro .flip-school{margin:23px auto 0;font-size:clamp(26px,6vw,40px);font-weight:750;opacity:0;transform:translateY(8px);transition:opacity .55s .3s,transform .55s .3s}
+.spv-intro .flip-school span{color:#f4bd2b}
+.spv-intro.flip-finished .flip-tagline,.spv-intro.flip-finished .flip-school{opacity:1;transform:translateY(0)}
+.spv-intro-skip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));right:calc(20px + env(safe-area-inset-right,0px));border:1px solid #54708c;background:#ffffff12;border-radius:999px;color:#fff;font:600 13px system-ui;padding:12px 17px}
+html.spv-intro-pending,html.spv-intro-pending body,html.spv-intro-dark,html.spv-intro-dark body{background:#050e1c!important;color-scheme:dark!important}
+@media(prefers-reduced-motion:reduce){.spv-intro .flip-inner{transition:none;transform:rotateY(180deg)}.spv-intro .flip-tagline,.spv-intro .flip-school{transition:none}}
+
+.spv-intro .flip-logo {
+  position: relative;
+  isolation: isolate;
+}
+.spv-intro .flip-logo::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 4em;
+  height: 1.65em;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse, #fff 0%, #fff9db 24%, #ffd789b3 46%, transparent 72%);
+}
+.spv-intro.flip-start .flip-logo::after {
+  animation: flip-flash .86s ease-in-out both;
+}
+@keyframes flip-flash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.36); }
+  32% { opacity: .55; transform: translate(-50%, -50%) scale(.74); }
+  50% { opacity: .95; transform: translate(-50%, -50%) scale(1); }
+  65% { opacity: .55; transform: translate(-50%, -50%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spv-intro.flip-start .flip-logo::after { animation: none; }
+}
+
+/* Desktop uses flat faces so only one glyph is painted in each slot. */
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference) {
+  .spv-intro .flip-unit { --flip-delay: .09s; }
+  .spv-intro .flip-unit:nth-of-type(3) { --flip-delay: .14s; }
+  .spv-intro .flip-unit:nth-of-type(5) { --flip-delay: .19s; }
+  .spv-intro .flip-inner, .spv-intro.flip-start .flip-inner {
+    transform: none;
+    transform-style: flat;
+    transition: none;
+  }
+  .spv-intro .flip-back { transform: none; visibility: hidden; }
+  .spv-intro.flip-start .flip-front { animation: desktop-flip-out .29s ease-in var(--flip-delay) both; }
+  .spv-intro.flip-start .flip-back { animation: desktop-flip-in .29s ease-out calc(var(--flip-delay) + .29s) both; }
+}
+@keyframes desktop-flip-out {
+  from { transform: scaleX(1); visibility: visible; }
+  99% { visibility: visible; }
+  to { transform: scaleX(0); visibility: hidden; }
+}
+@keyframes desktop-flip-in {
+  from { transform: scaleX(0); visibility: hidden; }
+  1% { visibility: visible; }
+  to { transform: scaleX(1); visibility: visible; }
+}
+@media (min-width:1024px) and (prefers-reduced-motion:reduce) {
+  .spv-intro .flip-inner, .spv-intro .flip-back { transform: none; }
+  .spv-intro .flip-front { visibility: hidden; }
+}

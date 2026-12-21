@@ -1,0 +1,1109 @@
+#sheetMainBody .ws-grid-paper{background:#fff;color:#202020;border:1px solid #b9b9b9;border-radius:10px;padding:14px;min-width:0} .ws-grid-paper h3{font-size:18px;margin:0 0 6px}.ws-grid-meta,.ws-grid-help{font-size:12px;margin:5px 0 12px}.ws-grid-help{color:#666}.ws-grid-scroll{overflow:auto;max-width:100%;-webkit-overflow-scrolling:touch;border:1px solid #aaa}.ws-edit-table{border-collapse:collapse;width:100%;min-width:1080px;table-layout:fixed;font-size:12px}.ws-edit-table th,.ws-edit-table td{border:1px solid #aaa;padding:6px;vertical-align:top;background:#fff}.ws-edit-table thead th{background:#303338;color:white;font-size:11px;padding:10px 5px}.ws-edit-table th:nth-child(1){width:106px}.ws-edit-table thead th:nth-child(2),.ws-edit-table thead th:nth-child(3){width:90px}.ws-edit-table thead th:nth-child(4){width:64px}.ws-edit-table thead th:nth-child(5){width:170px}.ws-edit-table thead th:nth-child(6),.ws-edit-table thead th:nth-child(7){width:220px}.ws-edit-table thead th:nth-child(8){width:100px}.ws-edit-table tbody th{position:sticky;left:0;z-index:1;background:#f2f2f2;text-align:left}.ws-edit-table small{display:block;font-size:10px;margin:5px 0;color:#777}.ws-edit-table .preview-field{display:block!important;margin:0 0 5px!important;padding:0!important;min-width:0!important}.ws-edit-table .preview-field-label{font-size:9px!important;color:#666!important;margin:0 0 3px!important}.ws-edit-table input:not([type=checkbox]),.ws-edit-table select,.ws-edit-table textarea{width:100%!important;min-width:0!important;box-sizing:border-box!important;border:1px solid #ddd!important;border-radius:4px!important;background:#fafafa!important;color:#222!important;padding:7px 4px!important;font-size:12px!important;min-height:36px!important}.ws-edit-table textarea{height:135px!important;resize:vertical;cursor:pointer}.ws-edit-table .ws-grid-worked{display:flex;gap:5px;align-items:center;font-size:10px;margin-top:12px}.ws-edit-table input[type=checkbox]{width:16px;height:16px}.ws-grid-off td,.ws-grid-off th{background:#f0f0f0!important}.ws-edit-table .preview-missing textarea{border-color:#b98170!important}.ws-edit-table input:focus,.ws-edit-table textarea:focus,.ws-edit-table select:focus{outline:2px solid #536b8a;outline-offset:1px}@media(max-width:600px){#sheetMainBody .ws-grid-paper{padding:9px}.ws-grid-paper h3{font-size:15px}.ws-edit-table input:not([type=checkbox]),.ws-edit-table select,.ws-edit-table textarea{font-size:16px!important}.ws-grid-scroll{max-height:68vh}.ws-edit-table thead th{position:sticky;top:0;z-index:2}}
+.ws-grid-hours{width:100%;padding:12px 2px;border:1px solid #ccc;background:#fafafa;color:#222;border-radius:4px;font-weight:700;cursor:pointer}
+.timesheet-view-title{font-size:13px;font-weight:700;margin:0 0 10px}.timesheet-view-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.timesheet-view-options .button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;text-align:left;white-space:normal;padding:16px 12px;min-height:104px}.timesheet-view-options strong{font-size:16px}.timesheet-view-options span{font-size:12px;line-height:1.4;font-weight:400}.timesheet-view-options .selected-timesheet-view{outline:2px solid #64778d;outline-offset:2px;background:#e9eef4!important;color:#202630!important}.timesheet-view-options .selected-timesheet-view strong::after{content:' ✓'}
+/* Compact paper-style editor: headings appear once, in the table header. */
+.ws-edit-table{min-width:960px}.ws-edit-table .preview-field-label{display:none!important}.ws-edit-table th:nth-child(1){width:82px}.ws-edit-table thead th:nth-child(2),.ws-edit-table thead th:nth-child(3){width:88px}.ws-edit-table thead th:nth-child(4){width:60px}.ws-edit-table thead th:nth-child(5){width:88px}.ws-edit-table thead th:nth-child(6){width:150px}.ws-edit-table thead th:nth-child(7),.ws-edit-table thead th:nth-child(8){width:200px}.ws-edit-table textarea{height:88px!important;min-height:88px!important}.ws-edit-table tbody th strong{font-size:12px;font-weight:600}.ws-edit-table .ws-grid-worked{margin-top:8px}.ws-grid-hours-value{display:block;padding:7px 4px;min-height:36px;box-sizing:border-box;font-family:inherit;font-size:12px;line-height:20px;font-weight:400;color:#222;text-align:center}.ws-edit-table td{padding:5px}.ws-edit-table .preview-field{margin-bottom:4px!important}.ws-edit-table tbody th small{font-size:10px}.ws-edit-table select{cursor:pointer}#wsSiteAddressPicker label{display:block;margin:14px 0;font-size:13px}#wsSiteAddressPicker input{display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:6px;font-size:16px;border:1px solid #aaa;border-radius:7px}@media(max-width:600px){.ws-grid-hours-value{font-size:16px}}
+/* Tools fits comfortably between the fixed navigation bars. */
+html body[data-page=tools] .tools-page{padding:14px!important}
+html body[data-page=tools] .timesheet-view-title{margin:0 0 8px}
+html body[data-page=tools] .timesheet-view-options{gap:10px;margin-bottom:14px}
+html body[data-page=tools] .timesheet-view-options .button{min-height:76px!important;padding:10px!important;gap:4px}
+html body[data-page=tools] .timesheet-view-options strong{font-size:15px}
+html body[data-page=tools] .timesheet-view-options span{font-size:11px;line-height:1.3}
+html body[data-page=tools] #toolsGrid{grid-template-columns:1fr 1fr!important;gap:8px;margin:0 0 12px!important}
+html body[data-page=tools] #toolsGrid>button{min-height:44px!important;padding:8px!important;font-size:13px!important}
+html body[data-page=tools] .review-invitation{padding:10px 0 0!important;margin:0!important}
+html body[data-page=tools] .tools-version-line{margin:0 0 7px;white-space:normal;font-size:11px}
+html body[data-page=tools] .tools-help{margin-top:8px!important}
+html body[data-page=tools] #writeReview,html body[data-page=tools] #toolsGuide{min-height:44px!important;padding:9px!important;font-size:13px!important}
+@media(max-width:1023px){html body[data-page=tools] main{padding-top:calc(78px + env(safe-area-inset-top))!important;padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}html body[data-page=tools] .page-heading{margin-bottom:12px}html body[data-page=tools] .page-heading h1{font-size:26px!important;margin:0!important}html body[data-page=tools] .page-heading p,html body[data-page=tools] .page-heading .eyebrow{display:none!important}}
+@media(min-width:1024px){html body[data-page=tools] .timesheet-view-title{grid-column:1;grid-row:1}html body[data-page=tools] .timesheet-view-options{grid-column:1;grid-row:2}html body[data-page=tools] .tools-help{grid-template-columns:1fr}}
+/* Give Tools the available screen space with comfortable, larger controls. */
+html body[data-page=tools] #blankTimesheet{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px;font:600 14px/1.35 inherit;text-decoration:none;box-sizing:border-box}
+@media(max-width:1023px){
+ html body[data-page=tools] .tools-page{display:flex!important;flex-direction:column;padding:18px!important;gap:0}
+ html body[data-page=tools] .timesheet-view-title{margin-bottom:10px;font-size:14px}
+ html body[data-page=tools] .timesheet-view-options{margin-bottom:18px;gap:12px}
+ html body[data-page=tools] .timesheet-view-options .button{min-height:100px!important;padding:15px 12px!important;gap:8px}
+ html body[data-page=tools] .timesheet-view-options strong{font-size:17px}
+ html body[data-page=tools] .timesheet-view-options span{font-size:12px;line-height:1.4}
+ html body[data-page=tools] #toolsGrid{grid-auto-rows:minmax(54px,auto);gap:10px;margin-bottom:16px!important}
+ html body[data-page=tools] #toolsGrid>button,html body[data-page=tools] #blankTimesheet{font-family:inherit!important;font-size:14px!important;min-height:48px!important;padding:11px!important}
+ html body[data-page=tools] .review-invitation{padding-top:12px!important}
+ html body[data-page=tools] .tools-version-line{font-size:12px;margin-bottom:10px}
+ html body[data-page=tools] #writeReview,html body[data-page=tools] #toolsGuide{min-height:48px!important;font-size:14px!important}
+ html body[data-page=tools] .tools-help{margin-top:10px!important}
+}
+/* Narrow columns leave room for the complete sheet in landscape. */
+.ws-edit-table{min-width:700px}
+.ws-edit-table th,.ws-edit-table td{box-sizing:border-box}
+.ws-edit-table th:nth-child(1){width:68px}
+.ws-edit-table thead th:nth-child(2),.ws-edit-table thead th:nth-child(3){width:68px}
+.ws-edit-table thead th:nth-child(4){width:48px}
+.ws-edit-table thead th:nth-child(5){width:72px}
+.ws-edit-table thead th:nth-child(6){width:90px}
+.ws-edit-table thead th:nth-child(7),.ws-edit-table thead th:nth-child(8){width:143px}
+.ws-edit-table th,.ws-edit-table td{padding:4px}
+html body[data-page] .ws-edit-table input:not([type=checkbox]),html body[data-page] .ws-edit-table select,html body[data-page] .ws-edit-table textarea{font-family:inherit!important;font-size:16px!important;font-weight:400!important;line-height:24px!important;padding:9px 2px!important;min-height:44px!important;letter-spacing:normal!important}
+html body[data-page] .ws-edit-table .ws-grid-hours-value{font-family:inherit!important;font-size:16px!important;font-weight:400!important;line-height:24px!important;padding:9px 2px!important;min-height:44px!important;letter-spacing:normal!important}
+.ws-edit-table tbody th strong{font-size:11px}.ws-edit-table tbody th small{font-size:9px}.ws-edit-table .ws-grid-worked{gap:3px;font-size:9px}
+@media(orientation:landscape) and (max-width:1023px){html body[data-page=week] main{padding-left:8px!important;padding-right:8px!important}html body[data-page=week] .draft-card{padding:10px!important}#sheetMainBody .ws-grid-paper{padding:8px}.ws-grid-scroll{max-height:none}}
+.ws-edit-table{min-width:682px}
+.ws-edit-table th:nth-child(1){width:50px}
+.ws-edit-table tbody th{text-align:center}
+.ws-edit-table tbody th strong{display:block;font-size:12px}
+.ws-edit-table .ws-grid-worked{justify-content:center;margin-top:7px}
+.ws-edit-table .ws-grid-worked input[type=checkbox]{margin:0;cursor:pointer}
+.ws-edit-table{min-width:654px}
+.ws-edit-table thead th:nth-child(2),.ws-edit-table thead th:nth-child(3){width:60px}
+.ws-edit-table thead th:nth-child(5){width:60px}
+/* Site names use the same arrow-free control as times and lodge. */
+html body[data-page] .ws-edit-table td:nth-child(6)>select{-webkit-appearance:none!important;appearance:none!important;background-image:none!important;padding-left:2px!important;padding-right:2px!important;min-height:44px!important;font-size:16px!important;line-height:24px!important;text-align:center;cursor:pointer}
+.ws-manual-hours-dialog label{display:block;margin:14px 0;font-size:14px}
+.ws-manual-hours-dialog input{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:12px;border:1px solid #aaa;border-radius:8px;font-size:16px}
+/* Non-blocking rest-time warnings: tint both the previous Finish and next Start. */
+html body[data-page] .ws-time-trigger.ws-rest-warning-time{background:#ffe4e6!important;color:#752328!important;border:2px solid #d24b55!important;box-shadow:0 0 0 1px #e89ca2!important;font-weight:750!important}
+html body[data-page=week] .spv-week-total.has-rest-warning{border-color:#d24b55!important;box-shadow:0 0 0 1px #e89ca2!important}
+#sheetMainBody .ws-work-status-dot.ws-work-status-rest{background:#d24b55!important}
+#sheetMainBody .ws-rest-inline-warning{margin:10px 0 4px;padding:11px 12px;border:1px solid #efb0b5;border-radius:10px;background:#fff0f1;color:#862c33;font-size:12px;font-weight:600;line-height:1.55}
+#missingDetailsDialog .ws-rest-dialog-title{margin:12px 0 0;color:#9f2934;font-size:17px;line-height:1.35}
+#missingDetailsDialog .ws-rest-dialog-note{margin:0 0 5px;color:#68343b;font-size:13px;line-height:1.55}
+#missingDetailsDialog #missingDetailsList button.ws-rest-warning-entry{background:#ffe7e9!important;border:1px solid #e9a0a7!important;color:#82252f!important;font-weight:650;line-height:1.45}
+#missingDetailsDialog #missingDetailsList button.ws-rest-warning-entry:focus-visible{outline:3px solid #bb3945;outline-offset:2px}
+
+/* Readable text and touch targets take priority over tight columns. */
+#sheetMainBody .ws-grid-paper h3{font-size:20px!important;letter-spacing:.01em}
+#sheetMainBody .ws-grid-meta,#sheetMainBody .ws-grid-help{font-size:15px!important;line-height:1.5}
+#sheetMainBody .ws-edit-table{min-width:1010px!important;font-size:15px!important}
+#sheetMainBody .ws-edit-table thead th{font-size:14px!important;line-height:1.3!important;padding:12px 6px!important}
+#sheetMainBody .ws-edit-table th:nth-child(1){width:76px!important}
+#sheetMainBody .ws-edit-table thead th:nth-child(2),#sheetMainBody .ws-edit-table thead th:nth-child(3){width:78px!important}
+#sheetMainBody .ws-edit-table thead th:nth-child(4){width:69px!important}
+#sheetMainBody .ws-edit-table thead th:nth-child(5){width:79px!important}
+#sheetMainBody .ws-edit-table thead th:nth-child(6){width:188px!important}
+#sheetMainBody .ws-edit-table thead th:nth-child(7),#sheetMainBody .ws-edit-table thead th:nth-child(8){width:221px!important}
+#sheetMainBody .ws-edit-table tbody th strong{font-size:15px!important}
+#sheetMainBody .ws-edit-table tbody th small{font-size:13px!important;color:#444!important}
+#sheetMainBody .ws-edit-table .ws-grid-worked input[type=checkbox]{width:22px!important;height:22px!important}
+#sheetMainBody .ws-edit-table .ws-location-line{font-size:15px!important;letter-spacing:0!important}
+#sheetMainBody .ws-edit-table .ws-location-mini-pill.ws-location-three-line{height:106px!important;min-height:106px!important;max-height:none!important;gap:3px!important}
+#sheetMainBody .ws-edit-table textarea{min-height:106px!important;height:106px!important;font-size:16px!important}
+#sheetMainBody .ws-edit-table .ws-grid-hours-value{font-size:16px!important}
+#sheetMainBody .ws-edit-table td{padding:6px!important}
+html body[data-page=tools] .timesheet-view-title{font-size:19px!important;margin-bottom:15px!important}
+html body[data-page=tools] #toolsGrid>button,html body[data-page=tools] #blankTimesheet{font-size:16px!important;min-height:54px!important}
+html body[data-page=tools] .tools-version-line{font-size:14px!important}
+html body[data-page=tools] #writeReview,html body[data-page=tools] #toolsGuide{font-size:16px!important;min-height:54px!important}
+.ws-site-smart-dialog .ws-site-results .ws-picker-subtitle{font-size:15px!important}
+.ws-site-smart-dialog .ws-site-result small{font-size:15px!important}
+
+/* TEST 61: Employee and foreman on the left, abbreviated week on the right. */
+#sheetMainBody .ws-grid-meta-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:start;margin:7px 0 9px!important;font-size:16px!important;line-height:1.45!important}
+#sheetMainBody .ws-grid-person{min-width:0}
+#sheetMainBody .ws-grid-person-row{overflow-wrap:anywhere}
+#sheetMainBody .ws-grid-person-row + .ws-grid-person-row{margin-top:4px}
+#sheetMainBody .ws-grid-week{text-align:right;white-space:nowrap}
+.ws-grid-week-choice {
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid var(--nav-line);
+  border-radius: 8px;
+  background: var(--nav-bg);
+  color: var(--nav-ink);
+  font: 650 16px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.ws-grid-week-choice::after {
+  content: '';
+  display: inline-block;
+  width: .4em;
+  height: .4em;
+  margin: 0 2px .18em .55em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+@media(max-width:390px) {
+  #sheetMainBody .ws-grid-week {text-align:left}
+}
+
+@media(max-width:410px){#sheetMainBody .ws-grid-meta-layout{column-gap:9px;font-size:14px!important}}
+
+/* All three work headings use precisely the same font and size. */
+#sheetMainBody .ws-edit-table thead th:nth-child(6),
+#sheetMainBody .ws-edit-table thead th:nth-child(7),
+#sheetMainBody .ws-edit-table thead th:nth-child(8){font-family:inherit!important;font-size:16px!important;font-weight:700!important;line-height:1.3!important;letter-spacing:0!important}
+
+/* Job number first, then the business or school, then the town. */
+#sheetMainBody .ws-edit-table .ws-location-mini-pill.ws-location-three-line{height:auto!important;min-height:106px!important;max-height:none!important;justify-content:flex-start!important;align-items:flex-start!important;gap:4px!important;padding:10px 9px!important;overflow:visible!important}
+#sheetMainBody .ws-edit-table .ws-location-mini-pill.ws-location-three-line .ws-location-line{font-family:inherit!important;font-size:16px!important;font-weight:400!important;line-height:1.35!important;letter-spacing:normal!important;color:#222b36!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+#sheetMainBody .ws-edit-table .ws-location-mini-pill.ws-location-three-line .ws-location-job{font-size:16px!important;font-weight:400!important;color:#222!important}
+
+/* TEST 62: narrower Site column; plain numbers/text remain one large tap target. */
+#sheetMainBody .ws-edit-table{min-width:936px!important}
+#sheetMainBody .ws-edit-table thead th:nth-child(6){width:112px!important}
+#sheetMainBody .ws-edit-table td:nth-child(6){padding:6px 4px!important}
+#sheetMainBody .ws-edit-table .ws-location-picker-field{background:transparent!important;border:0!important;box-shadow:none!important}
+#sheetMainBody .ws-edit-table .ws-location-mini-pill.ws-location-three-line{display:flex!important;width:100%!important;height:auto!important;min-height:94px!important;max-height:none!important;padding:5px 1px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;gap:4px!important;justify-content:flex-start!important;align-items:flex-start!important;text-align:left!important}
+#sheetMainBody .ws-edit-table .ws-location-mini-pill.ws-location-three-line .ws-location-line{display:block!important;width:100%!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+#sheetMainBody .ws-edit-table .ws-location-mini-pill.ws-location-three-line:focus-visible{outline:2px solid #3978ac!important;outline-offset:2px!important;border-radius:3px!important}
+/* Time, hours and lodge also stay clickable without looking like boxed buttons. */
+#sheetMainBody .ws-edit-table td:nth-child(2)>.preview-field,
+#sheetMainBody .ws-edit-table td:nth-child(3)>.preview-field,
+#sheetMainBody .ws-edit-table td:nth-child(4)>.preview-field,
+#sheetMainBody .ws-edit-table td:nth-child(5)>.preview-field{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+
+/* SPV Old School V1: completed work reads like paper, missing items stand out. */
+#sheetMainBody .ws-edit-table td.ws-grid-photo-cell:not(.ws-os-missing) .preview-field textarea{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;resize:none!important;color:#202630!important;
+  padding:8px 2px!important;cursor:pointer
+}
+#sheetMainBody .ws-edit-table td.ws-grid-photo-cell:not(.ws-os-missing) .preview-field{
+  border:0!important;background:transparent!important;box-shadow:none!important
+}
+#sheetMainBody .ws-edit-table td.ws-grid-photo-cell:not(.ws-os-missing) .preview-field textarea:focus-visible{
+  outline:2px solid #3978ac!important;outline-offset:2px!important;border-radius:4px!important
+}
+#sheetMainBody .ws-edit-table td.ws-os-missing{
+  background:#fff9e6!important;box-shadow:inset 0 0 0 1.5px #e7bf68!important
+}
+#sheetMainBody .ws-edit-table td.ws-os-missing .preview-field{
+  border:0!important;background:transparent!important;box-shadow:none!important
+}
+#sheetMainBody .ws-edit-table td.ws-os-missing select,
+#sheetMainBody .ws-edit-table td.ws-os-missing .preview-field textarea,
+#sheetMainBody .ws-edit-table td.ws-os-missing .ws-location-mini-pill.ws-location-three-line{
+  background:#fff1c6!important;border:1.5px solid #dbad4d!important;
+  border-radius:10px!important;box-shadow:0 0 0 1px #f4dfab60!important;
+  color:#513e1c!important
+}
+#sheetMainBody .ws-edit-table td.ws-os-missing .preview-field textarea::placeholder{
+  color:#846826!important;opacity:1;font-weight:600
+}
+#sheetMainBody .ws-edit-table td.ws-os-missing .ws-location-mini-pill.ws-location-three-line{
+  padding:8px 5px!important
+}
+/* Reserve a bottom strip: every description begins at the same top edge. */
+#sheetMainBody .ws-edit-table td.ws-grid-photo-cell.has-work-photos{
+  position:relative!important;padding-top:6px!important;padding-bottom:35px!important
+}
+#sheetMainBody .ws-edit-table td.ws-grid-photo-cell .ws-work-photo-badge{
+  top:auto!important;bottom:6px!important;right:7px!important
+}
+#sheetMainBody .ws-edit-table td.ws-grid-photo-cell textarea{resize:none!important}
+
+
+#sheetMainBody .ws-grid-person-row{display:flex;align-items:baseline;gap:6px}
+#sheetMainBody .ws-grid-person-row strong{flex:none}
+#sheetMainBody .ws-grid-person-value{flex:1;min-width:0}
+#sheetMainBody .ws-grid-name-dash{
+ appearance:none;background:none;border:0;box-shadow:none;color:inherit;
+ cursor:pointer;font:inherit;min-width:44px;padding:0 3px;text-align:left;
+}
+#sheetMainBody .ws-grid-name-dash:focus-visible{outline:2px solid #3978ac;outline-offset:1px}
+html body[data-page] #sheetMainBody .ws-grid-name{
+ display:block;width:100%;min-width:0;min-height:32px!important;padding:2px 4px!important;
+}
+
+@media (min-width:1024px), (hover:hover) and (pointer:fine){
+ html body[data-page=week] main{max-width:1320px!important;padding-inline:clamp(12px,2.5vw,32px)!important}
+ html body[data-page=week] :is(.workspace,.timesheet-panel,#sheetMainBody,.ws-grid-paper,.ws-grid-scroll){min-width:0;max-width:100%;box-sizing:border-box}
+ html body[data-page=week] .timesheet-panel{width:100%;grid-column:1/-1}
+ html body[data-page=week] .draft-card{padding-inline:clamp(8px,1.5vw,22px)!important}
+ html body[data-page=week] #sheetMainBody .ws-edit-table{width:100%!important;max-width:100%;min-width:0!important;table-layout:fixed}
+ html body[data-page=week] #sheetMainBody .ws-edit-table thead th{box-sizing:border-box;padding-inline:2px!important;overflow-wrap:anywhere}
+ html body[data-page=week] #sheetMainBody .ws-edit-table thead th:nth-child(1),
+ html body[data-page=week] #sheetMainBody .ws-edit-table thead th:nth-child(2),
+ html body[data-page=week] #sheetMainBody .ws-edit-table thead th:nth-child(3),
+ html body[data-page=week] #sheetMainBody .ws-edit-table thead th:nth-child(5){width:8%!important}
+ html body[data-page=week] #sheetMainBody .ws-edit-table thead th:nth-child(4){width:7%!important}
+ html body[data-page=week] #sheetMainBody .ws-edit-table thead th:nth-child(6){width:15%!important}
+ html body[data-page=week] #sheetMainBody .ws-edit-table thead th:nth-child(7),
+ html body[data-page=week] #sheetMainBody .ws-edit-table thead th:nth-child(8){width:23%!important}
+ html body[data-page=week] #sheetMainBody .ws-edit-table :is(select,textarea){min-width:0!important;max-width:100%!important}
+ #sheetMainBody .ws-grid-swipe-hint{display:none}
+}
+
+.ws-time-trigger {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ws-time-trigger:focus-visible { outline: 2px solid #3978ac; }
+.ws-time-wheel {
+  --wheel-row: 34px;
+  --wheel-rows: 5;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 108px;
+  padding: 0;
+  border: 1px solid #b5bcc5;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  color: #242932;
+  box-shadow: 0 4px 14px #17243826;
+}
+.ws-time-wheel::backdrop { background: transparent; }
+.ws-time-wheel-scroll {
+  box-sizing: border-box;
+  height: calc(var(--wheel-row) * var(--wheel-rows));
+  padding-block: calc(var(--wheel-row) * (var(--wheel-rows) - 1) / 2);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scroll-snap-type: y mandatory;
+  scroll-padding-block: 0;
+  outline: none;
+  scrollbar-width: none;
+}
+.ws-time-wheel-scroll::-webkit-scrollbar { display: none; }
+.ws-time-wheel-option {
+  display: grid;
+  place-items: center;
+  height: var(--wheel-row);
+  margin-inline: 4px;
+  border-radius: 6px;
+  scroll-snap-align: center;
+  color: #505863;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ws-time-wheel-option.is-centered {
+  background: #e7eef7;
+  color: #173c60;
+  font-weight: 700;
+}
+
+.ws-time-wheel.ws-choice-text { width: 148px; }
+.ws-choice-short .ws-time-wheel-scroll { padding-block: 0; scroll-snap-type: none; }
+.ws-edit-table .ws-hours-manual { border-bottom: 2px solid #60798c; }
+.ws-edit-table .ws-lodge-trigger {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-site-smart-dialog .ws-picker-scroll-body { padding-bottom: 12px; }
+.ws-site-toolbar {
+  flex: 0 0 auto;
+  padding: 8px 14px 12px;
+  border-top: 1px solid #dce2e8;
+  background: #f8f9fb;
+}
+.ws-site-pills {
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 3vw, 14px);
+}
+.ws-site-pill {
+  min-height: 44px;
+  min-width: 0;
+  flex: 1 1 0;
+  max-width: 122px;
+  padding: 0 8px;
+  border: 1px solid #bbc9d6;
+  border-radius: 999px;
+  background: #fff;
+  color: #263d55;
+  font: 650 15px system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ws-site-toolbar .ws-site-pill[hidden],
+.ws-site-search-panel[hidden] { display: none; }
+.ws-site-pill[aria-expanded="true"] { background: #e7eef7; }
+.ws-site-pill.ws-site-add {
+  background: #21476e;
+  border-color: #21476e;
+  color: #fff;
+}
+.ws-site-search-panel {
+  margin: 0 auto 8px;
+  animation: ws-site-search-expand .18s ease-out;
+}
+.ws-site-search-panel input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #a8bfd6;
+  border-radius: 999px;
+  background: #fff;
+  color: #203b5a;
+  font: 400 16px system-ui, sans-serif;
+}
+@keyframes ws-site-search-expand {
+  from { transform: scaleX(.55); opacity: .4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-site-search-panel { animation: none; }
+}
+
+.ws-work-entry-dialog .ws-picker-scroll-body {
+  padding-bottom: 12px;
+}
+.ws-work-entry-dialog .ws-picker-composer-dock {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  padding: 7px 10px 10px;
+  pointer-events: auto;
+}
+.ws-work-entry {
+  margin: 7px 0;
+  border: 1px solid var(--nav-line, #ced8e4);
+  border-radius: 12px;
+  background: var(--nav-card, #fff);
+  color: var(--nav-ink, #233c55);
+}
+.ws-work-entry-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 11px;
+  box-sizing: border-box;
+  list-style: none;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  cursor: pointer;
+}
+.ws-work-entry-summary::-webkit-details-marker { display: none; }
+.ws-work-entry-more {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid #dce4ed;
+  border-radius: 50%;
+  background: #f0f4f8;
+  color: #455a70;
+  font-size: 20px;
+  line-height: 1;
+}
+html[data-theme=dark] .ws-work-entry-more {
+  border-color: #506176;
+  background: #344252;
+  color: #d5dfeb;
+}
+.ws-work-entry[open] .ws-work-entry-more { border-color: currentColor; }
+.ws-work-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 7px 7px;
+}
+.ws-work-entry-actions button,
+.ws-work-edit-status button {
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid var(--nav-line, #ced8e4);
+  border-radius: 9px;
+  background: var(--nav-bg, #eef3f8);
+  color: var(--nav-ink, #233c55);
+  font: 650 14px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.ws-work-entry-actions .ws-work-entry-remove {
+  background: #ffedf0;
+  color: #8e2b43;
+}
+.ws-work-edit-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 6px;
+  font-size: 14px;
+}
+.ws-work-entry-status {
+  margin: 0 6px;
+  font-size: 13px;
+}
+.ws-work-entry-dialog .ws-composer-send:disabled {
+  background: #c4ccd6;
+  color: #344558;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.ws-guide-copy + .ws-guide-copy { margin-top: 8px; }
+
+.ws-picker-composer .ws-work-photo-trigger {
+  position: relative;
+}
+.ws-work-photo-trigger .ws-work-photo-input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ws-work-photo-trigger:focus-within {
+  outline: 3px solid #86b5fd;
+  outline-offset: 2px;
+}
+html body[data-page] #wsFieldPicker.ws-work-composer-dialog .ws-picker-head .ws-work-dialog-close {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 70px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #fff !important;
+  border-radius: 9px;
+  background: #fff !important;
+  color: #202a34 !important;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.ws-work-photo-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding-top: 3px;
+  box-sizing: border-box;
+}
+.ws-work-photo-icon svg {
+  width: 23px;
+  height: 23px;
+}
+html body[data-page] .ws-work-entry-dialog .ws-picker-composer .ws-work-action {
+  flex: 0 0 66px !important;
+  width: 66px !important;
+  min-width: 66px !important;
+  max-width: 66px !important;
+  border-radius: 999px !important;
+  font-size: 14px;
+}
+
+.ws-work-limit-notice {
+  margin: 0 4px 4px;
+  padding: 7px 10px;
+  border: 1px solid var(--nav-line, #c8d6e6);
+  border-radius: 10px;
+  background: var(--nav-card, #fff);
+  color: var(--nav-ink, #263c53);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+/* Keep the form and actions inside narrow viewports; the paper grid scrolls independently. */
+@media (max-width: 390px) {
+  html body[data-page] main {
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)) !important;
+  }
+  html body[data-page=details] .basics,
+  html body[data-page=week] .draft-card,
+  html body[data-page=tools] .tools-page {
+    padding-inline: 12px !important;
+  }
+  html body[data-page=details] .basics .week-choice-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  html body[data-page=details] .basics .week-choice-row label {
+    font-size: 13px !important;
+  }
+  html body[data-page=details] .basics .week-choice-row select#week,
+  html body[data-page=details] .basics .week-choice-row select#hoursTemplate {
+    font-size: 16px !important;
+  }
+  #sheetMainBody .ws-grid-meta-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #sheetMainBody .ws-grid-meta-layout > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Avoid Safari's focus magnification on the most-used editable fields. */
+@media (max-width: 600px) {
+  html body[data-page=details] .basics input,
+  dialog textarea,
+  dialog input:not([type=checkbox]):not([type=file]):not([type=range]):not([type=radio]) {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 390px) and (max-height: 740px) {
+  html body[data-page=details] .basics .grid.three {
+    gap: 10px !important;
+  }
+  html body[data-page=details] .details-intro {
+    min-height: 102px !important;
+    padding-block: 12px !important;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1023px) {
+  html body[data-page] main {
+    padding-left: max(12px, env(safe-area-inset-left)) !important;
+    padding-right: max(12px, env(safe-area-inset-right)) !important;
+  }
+}
+
+.ws-sheet-view-controls {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+}
+.ws-sheet-view-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: min(100%, 380px);
+}
+.ws-sheet-day-navigation {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(62px, 1fr) minmax(0, 176px) minmax(62px, 1fr);
+  gap: clamp(8px, 3vw, 16px);
+}
+.ws-sheet-view-controls :is(button, select) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid var(--nav-line);
+  border-radius: 8px;
+  background: var(--nav-bg);
+  color: var(--nav-ink);
+  font: 650 16px/1.2 system-ui, sans-serif;
+}
+.ws-sheet-view-controls button[aria-pressed="true"] {
+  border-color: #314d6c;
+  background: #314d6c;
+  color: #fff;
+}
+.ws-sheet-day-navigation button {
+  width: 62px;
+  min-height: 48px;
+}
+.ws-sheet-day-navigation button:last-child {
+  justify-self: end;
+}
+.ws-sheet-day-navigation button:disabled {
+  opacity: .48;
+}
+html body[data-page=week] #sheetMainBody .ws-single-day {
+  max-height: none;
+  overflow: visible;
+  border: 0;
+}
+html body[data-page=week] #sheetMainBody .ws-single-day .ws-edit-table {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.ws-single-day .ws-edit-table thead {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.ws-single-day .ws-edit-table tbody {
+  display: block;
+}
+.ws-single-day .ws-edit-table tbody tr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+html body[data-page=week] #sheetMainBody .ws-single-day .ws-edit-table tbody :is(th, td) {
+  display: block;
+  width: auto !important;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 8px;
+  padding: 8px !important;
+}
+.ws-single-day .ws-edit-table tbody th {
+  position: static;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+.ws-single-day .ws-edit-table tbody th,
+.ws-single-day .ws-edit-table tbody td:nth-child(n+6) {
+  grid-column: 1 / -1;
+}
+.ws-day-field-name {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.ws-single-day .ws-edit-table .ws-grid-worked {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  min-height: 36px;
+  margin: 0 0 0 auto;
+  padding: 4px 8px 4px 10px;
+  gap: 8px;
+  border: 1px solid #a7b1bd;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ws-single-day .ws-grid-worked input[type=checkbox] {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0;
+  z-index: 1;
+}
+.ws-single-day .ws-grid-worked:has(input:checked) {
+  border-color: #95b6e1;
+  background: #eaf3ff;
+  color: #204c80;
+}
+.ws-single-day .ws-grid-worked:has(input:focus-visible) {
+  outline: 2px solid #2768bb;
+  outline-offset: 2px;
+}
+.ws-worked-switch {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 29px;
+  height: 17px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #64748b;
+}
+.ws-worked-switch::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+}
+.ws-grid-worked input:checked ~ .ws-worked-switch {
+  justify-content: flex-end;
+  background: #2768bb;
+}
+
+.ws-sheet-day-picker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding-inline: 4px;
+  border: 1px solid var(--nav-line);
+  border-radius: 8px;
+  background: var(--nav-bg);
+  color: var(--nav-ink);
+  text-align: center;
+  font: 650 clamp(14px, 4vw, 16px)/1.2 system-ui, sans-serif;
+}
+.ws-sheet-day-picker:focus-within {
+  outline: 2px solid #2768bb;
+  outline-offset: 2px;
+}
+.ws-sheet-day-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ws-day-work-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 112px));
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+#sheetMainBody .ws-single-day .ws-day-work-actions button {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 3px 6px;
+  border: 1px solid #c4d0df;
+  border-radius: 999px;
+  background: #eaf0f8;
+  color: #335879;
+  font: 700 14px/1.2 system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+#sheetMainBody .ws-single-day .ws-day-work-actions .ws-day-edit-button {
+  border-color: #a4b9d3;
+  background: #dceafa;
+  color: #214c80;
+}
+
+/* Old TEST v01: the same weekly sheet, with a thumb-friendly mobile workflow. */
+.ws-sheet-week-strip{display:flex;gap:5px;width:100%;min-width:0;}
+.ws-test-day-tab{flex:1 1 0;min-width:0;min-height:61px;border:1px solid var(--nav-line);border-radius:10px;background:var(--nav-bg);color:var(--nav-ink);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:7px 2px;font:700 12px/1.15 system-ui,sans-serif;cursor:pointer;}
+.ws-test-day-tab .ws-test-day-date{font-size:14px;font-weight:650;}
+.ws-test-day-dot{display:block;width:7px;height:7px;border-radius:50%;background:#798594;}
+.ws-test-day-complete .ws-test-day-dot{background:#228454;}
+.ws-test-day-missing .ws-test-day-dot{background:#b87927;}
+.ws-test-day-off{color:var(--nav-muted);opacity:.8;}
+.ws-test-day-tab[aria-pressed=true]{background:#344f69;color:#fff;border-color:#344f69;box-shadow:0 0 0 2px #7398b94d;}
+.ws-test-day-tab[aria-pressed=true] .ws-test-day-dot{box-shadow:0 0 0 2px #ffffff75;}
+.ws-test-day-tab:focus-visible,.ws-test-quick-button:focus-visible,.ws-test-mobile-footer button:focus-visible,.ws-test-summary-check:focus-visible{outline:3px solid #4d92d0;outline-offset:2px;}
+.ws-test-quick-actions{margin:10px 0 2px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.ws-test-quick-title{width:100%;font-size:13px;color:var(--nav-ink);}
+.ws-test-quick-button{flex:1 1 142px;min-height:44px;padding:8px 10px;border:1px solid var(--nav-line);border-radius:9px;background:var(--nav-bg);color:var(--nav-ink);font:650 13px/1.25 system-ui,sans-serif;cursor:pointer;}
+.ws-test-quick-button:disabled{opacity:.5;cursor:default;}
+.ws-test-week-summary{margin-top:14px;padding:14px;border:1px solid var(--nav-line);border-radius:13px;background:var(--nav-bg);color:var(--nav-ink);}
+.ws-test-week-summary h4{margin:0 0 12px;font-size:17px;line-height:1.3;}
+.ws-test-summary-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.ws-test-summary-item{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px;background:var(--nav-card);border:1px solid var(--nav-line);border-radius:9px;}
+.ws-test-summary-item span{font-size:12px;color:var(--nav-muted);}
+.ws-test-summary-item strong{font-size:18px;color:var(--nav-ink);}
+.ws-test-summary-check{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:9px;background:#344f69;color:#fff;font:750 15px system-ui,sans-serif;cursor:pointer;}
+#wsTestMobileFooter{display:none;}
+@media(min-width:1024px){.ws-sheet-week-strip{display:none;}}
+@media(max-width:1023px){
+  html body[data-page=week] #sheetMainBody .ws-sheet-day-navigation{display:none;}
+  html body[data-page=week] #sheetMainBody .ws-sheet-view-controls{gap:9px;margin:9px 0 12px;scroll-margin-top:calc(76px + env(safe-area-inset-top));}
+  html body[data-page=week] #sheetMainBody .ws-grid-help{display:none;}
+  html body[data-page=week] #sheetMainBody .ws-single-day .ws-edit-table tbody tr{gap:6px;}
+  html body[data-page=week] #sheetMainBody .ws-single-day .ws-edit-table tbody :is(th,td){padding:8px!important;}
+  html body[data-page=week] #sheetMainBody .ws-single-day .ws-edit-table tbody th{min-height:54px;}
+  html body[data-page=week] #sheetMainBody .ws-single-day .ws-edit-table tbody td:nth-child(6){min-height:0;}
+  html body[data-page=week] #sheetMainBody .ws-single-day .ws-location-mini-pill.ws-location-three-line{min-height:72px!important;padding:9px!important;}
+  html body[data-page=week] #sheetMainBody .ws-single-day .ws-edit-table textarea{min-height:84px!important;}
+  html body[data-page=week] #wsTestMobileFooter:not([hidden]){display:grid;position:fixed;z-index:95;left:0;right:0;bottom:calc(69px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:7px;padding:8px max(12px,calc((100vw - 700px)/2));background:var(--nav-card);border-top:1px solid var(--nav-line);box-shadow:0 -5px 18px #15283b12;color:var(--nav-ink);}
+  html body[data-page=week] #wsTestMobileFooter button{box-sizing:border-box;min-width:0;width:100%;height:45px;min-height:45px;padding:6px 9px;border:1px solid var(--nav-line);border-radius:10px;background:var(--nav-bg);color:var(--nav-ink);font:700 13px/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;}
+  html body[data-page=week] #wsTestMobileFooter button:disabled{opacity:.4;cursor:default;}
+  html body[data-page=week] #wsTestMobileFooter .ws-test-footer-next{background:#344f69;border-color:#344f69;color:#fff;}
+  html body[data-page=week] #wsTestMobileFooter .ws-test-footer-check.ws-check-missing{background:#ffedb5!important;border-color:#d4a84b!important;color:#62420e!important;font-weight:850;}
+  html body[data-page=week] #wsTestMobileFooter .ws-test-footer-check.ws-check-complete{background:#20784c!important;border-color:#20784c!important;color:#fff!important;font-weight:850;}
+  html body[data-page=week]:has(#wsTestMobileFooter:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-inset-bottom))!important;}
+}
+@media(max-width:380px){
+ .ws-test-day-tab{min-height:56px;font-size:11px;}
+ .ws-test-day-tab .ws-test-day-date{font-size:12px;}
+ .ws-test-summary-items{gap:6px;}
+ html body[data-page=week] #wsTestMobileFooter button{font-size:12px;padding-inline:5px;}
+}
+html[data-theme=dark] .ws-test-day-tab[aria-pressed=true],html[data-theme=dark] .ws-test-summary-check,html[data-theme=dark] #wsTestMobileFooter .ws-test-footer-next{background:#45617e!important;color:#fff!important;border-color:#45617e!important;}
+
+/* TEST v04: high contrast on the entire weekday, including dark mode. */
+.ws-sheet-week-strip .ws-test-day-dot{display:none;}
+.ws-sheet-week-strip .ws-test-day-tab{border-width:2px;opacity:1;transition:background-color .13s,border-color .13s,box-shadow .13s;}
+.ws-sheet-week-strip .ws-test-day-complete{background:#d9f5e6;color:#115a38;border-color:#218357;}
+.ws-sheet-week-strip .ws-test-day-missing{background:#fff1c2;color:#5f3b00;border-color:#bd811d;}
+.ws-sheet-week-strip .ws-test-day-off{background:#e7ebf1;color:#334155;border-color:#8d98a7;}
+.ws-sheet-week-strip .ws-test-day-tab[aria-pressed=true]{outline:3px solid #17324d;outline-offset:1px;box-shadow:0 0 0 5px #6d94b332;transform:translateY(-1px);}
+.ws-sheet-week-strip .ws-test-day-tab:where(.ws-test-day-complete,.ws-test-day-missing,.ws-test-day-off){font-weight:800;}
+.ws-sheet-week-strip .ws-test-day-tab .ws-test-day-date{color:inherit;}
+html[data-theme=dark] .ws-sheet-week-strip .ws-test-day-complete{background:#163d2f;color:#d0ffea;border-color:#46ac77;}
+html[data-theme=dark] .ws-sheet-week-strip .ws-test-day-missing{background:#513c17;color:#ffecb8;border-color:#dda746;}
+html[data-theme=dark] .ws-sheet-week-strip .ws-test-day-off{background:#363c46;color:#f0f3f7;border-color:#98a2b3;}
+html[data-theme=dark] .ws-sheet-week-strip .ws-test-day-tab[aria-pressed=true]{outline-color:#b9cfee;box-shadow:0 0 0 5px #bed0e732;}
+html[data-theme=dark] .ws-sheet-week-strip .ws-test-day-complete[aria-pressed=true]{background:#163d2f!important;color:#d0ffea!important;border-color:#46ac77!important;}
+html[data-theme=dark] .ws-sheet-week-strip .ws-test-day-missing[aria-pressed=true]{background:#513c17!important;color:#ffecb8!important;border-color:#dda746!important;}
+html[data-theme=dark] .ws-sheet-week-strip .ws-test-day-off[aria-pressed=true]{background:#363c46!important;color:#f0f3f7!important;border-color:#98a2b3!important;}
+.ws-day-start-prompt{min-height:118px;border:1.5px dashed #a1aebc;border-radius:12px;background:var(--nav-bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;margin:12px 0;padding:14px;text-align:center;color:var(--nav-ink);}
+.ws-day-start-prompt strong{font-size:17px;}
+.ws-day-start-prompt span{font-size:13px;color:var(--nav-muted);}
+.ws-grid-edit-setup{border:1.5px solid #9aa9ba;border-radius:999px;background:#ecf2f7;color:#20394e;min-height:38px;padding:7px 12px;white-space:nowrap;font:750 12px system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 2px #182b4016;}
+.ws-grid-edit-setup:focus-visible{outline:3px solid #4593cb;outline-offset:2px;}
+html[data-theme=dark] .ws-grid-edit-setup{background:#343f4d;border-color:#758ba1;color:#f3f6fa;}
+#sheetMainBody .ws-grid-meta-layout{grid-template-columns:minmax(0,1fr) auto;row-gap:6px;align-items:center;}
+#sheetMainBody .ws-grid-meta-layout .ws-grid-person{min-width:0;}
+#sheetMainBody .ws-grid-meta-layout .ws-grid-week{grid-column:1/2;text-align:left;white-space:normal;font-size:13px;line-height:1.4;}
+#sheetMainBody .ws-grid-meta-layout .ws-grid-week strong{font-weight:800;}
+#sheetMainBody .ws-grid-meta-layout .ws-grid-edit-setup{grid-column:2;grid-row:1/3;}
+@media(max-width:380px){.ws-grid-edit-setup{font-size:11px;padding:6px 9px;}}
+
+/* Compact Start: the week prompt needs less space than the full working-days label. */
+@media(max-width:600px){
+ html body[data-page=details] .basics .week-choice-row{grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr)!important;gap:8px!important;}
+ html body[data-page=details] .basics .week-choice-row select#week{font-size:14px!important;font-weight:750!important;}
+ html body[data-page=details] .basics .week-choice-row select#hoursTemplate{font-size:13px!important;font-weight:700!important;}
+ html body[data-page=details] .basics .week-choice-row select#week:has(option[value=""]:checked){color:#516378;border-color:#738ca4!important;background:#f0f5fa!important;}
+ html[data-theme=dark] body[data-page=details] .basics .week-choice-row select#week:has(option[value=""]:checked){color:#edf4fc;border-color:#9dafc1!important;background:#303e4d!important;}
+}
+@media(max-width:390px){
+ html body[data-page=details] .basics .week-choice-row select#week,
+ html body[data-page=details] .basics .week-choice-row select#hoursTemplate{font-size:16px!important;}
+}
+
+/* TEST v06: two short rows in Start and a compact timesheet heading. */
+html body[data-page=details] .basics .grid.three{grid-template-columns:minmax(0,1fr)!important;gap:13px!important;}
+html body[data-page=details] .basics .grid.three>.week-choice-row,
+html body[data-page=details] .basics .grid.three>.ws-start-names-row{grid-column:1/-1;}
+html body[data-page=details] .basics .ws-start-names-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:end;min-width:0;}
+html body[data-page=details] .basics .ws-start-names-row>*,
+html body[data-page=details] .basics .ws-start-names-row label{min-width:0;width:100%;box-sizing:border-box;}
+html body[data-page=details] .basics .ws-start-names-row input{width:100%;min-width:0;}
+#sheetMainBody .ws-sheet-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-bottom:7px;}
+#sheetMainBody .ws-sheet-title-row h3{margin:0!important;min-width:0;line-height:1.2!important;}
+#sheetMainBody .ws-sheet-title-row .ws-grid-edit-setup{flex:0 0 auto;min-height:35px;padding:6px 11px;}
+#sheetMainBody .ws-grid-meta-layout{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:11px;row-gap:4px;align-items:baseline;margin:5px 0 10px!important;line-height:1.45!important;font-size:14px!important;}
+#sheetMainBody .ws-grid-meta-layout>div{min-width:0;overflow-wrap:anywhere;}
+#sheetMainBody .ws-grid-meta-layout :is(.ws-grid-meta-date,.ws-grid-meta-days){text-align:right;white-space:nowrap;overflow-wrap:normal;}
+#sheetMainBody .ws-grid-meta-layout :is(.ws-grid-meta-date,.ws-grid-meta-days) span{font-weight:650;}
+#sheetMainBody .ws-grid-meta-layout .ws-grid-meta-days{font-size:13px;}
+@media(max-width:380px){
+ html body[data-page=details] .basics .ws-start-names-row{gap:8px;}
+ #sheetMainBody .ws-grid-meta-layout{font-size:13px!important;column-gap:6px;}
+ #sheetMainBody .ws-grid-meta-layout .ws-grid-meta-days{font-size:12px;}
+ #sheetMainBody .ws-sheet-title-row .ws-grid-edit-setup{font-size:11px;padding:5px 8px;}
+}
+
+/* TEST v07: no fixed five/six/seven-day selector; day attendance is edited on the sheet. */
+html body[data-page=details] .basics .week-choice-row{grid-template-columns:minmax(0,1fr)!important;}
+html body[data-page=details] .basics .week-choice-row>.ws-working-days-hidden{display:none!important;}
+html body[data-page=details] .basics .week-choice-row select#week{width:100%!important;font-size:16px!important;}
+@media(max-width:600px){
+ html body[data-page=details] .details-intro{min-height:calc(204px - var(--ws-start-hero-shrink,0px))!important;}
+}
+@media(min-width:601px){
+ html body[data-page=details] .details-intro{min-height:235px!important;}
+}
+
+/* TEST v09: predictable two-line week choices, compact British dates. */
+html body[data-page=details] .basics .week-choice-row select#week{display:none!important;}
+html body[data-page=details] .basics .week-choice-row #chooseMonday{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;
+ padding:9px 14px!important;border:1px solid var(--nav-line)!important;border-radius:10px!important;
+ background:var(--nav-bg)!important;color:var(--nav-ink)!important;font-family:inherit!important;font-size:16px!important;font-weight:750!important;
+}
+html body[data-page=details] .basics .week-choice-row #chooseMonday::after{content:'⌄';font-size:22px;font-weight:700;line-height:1;margin-left:10px;color:var(--nav-ink);opacity:.75;}
+html body[data-page=details] .basics .week-choice-row #chosenMonday{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.spv-monday-dialog{width:min(92vw,380px);}
+.monday-options{gap:8px;}
+.monday-option{min-height:65px;gap:3px;padding:10px 17px;}
+.monday-option .monday-relative{display:block;font-size:15px;font-weight:850;line-height:1.18;color:#2a4e79;}
+.monday-option .monday-short-date{display:block;font-size:17px;font-weight:750;line-height:1.25;white-space:nowrap;color:#273d57;}
+html[data-theme=dark] .spv-monday-dialog{background:#242f3c;color:#f1f6fc;border:1px solid #506071;}
+html[data-theme=dark] .monday-option{background:#293a4b;border-color:#536b84;color:#edf5ff;}
+html[data-theme=dark] .monday-option .monday-relative{color:#b9d8f8;}
+html[data-theme=dark] .monday-option .monday-short-date{color:#f1f6fc;}
+html[data-theme=dark] .monday-option.monday-current{border-color:#9dc6ff;background:#334f70;}
+
+/* Safari: keep the side-by-side name fields fixed while changing focus. */
+@media(max-width:600px){
+ html.ws-keyboard body[data-page=details] main{padding-bottom:calc(102px + env(safe-area-inset-bottom))!important;}
+ html body[data-page=details] .basics .ws-start-names-row input{scroll-margin-top:0!important;scroll-margin-bottom:0!important;font-size:16px!important;}
+}
+
+/* TEST v11: PDF-shaped, click-anywhere weekly sheet on a phone. */
+@media(max-width:1023px){
+ #sheetMainBody .ws-grid-paper.ws-pdf-week-view{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:8px!important;overflow:visible!important;}
+ #sheetMainBody .ws-pdf-week-view .ws-sheet-title-row{margin-bottom:5px!important;}
+ #sheetMainBody .ws-pdf-week-view .ws-sheet-view-controls{margin:5px 0!important;}
+ #sheetMainBody .ws-pdf-week-hint{margin:5px 0 8px!important;font-size:12px!important;font-weight:700;color:var(--nav-muted)!important;text-align:center;line-height:1.25;}
+ #sheetMainBody .ws-pdf-week-overview{position:relative;box-sizing:border-box;width:100%;min-width:0;margin:0;overflow:hidden;padding:5px 4px 6px;border:1px solid #82909f!important;border-radius:3px;background:#fff!important;color:#1d2734!important;}
+ .ws-pdf-week-heading{font-size:clamp(11px,3vw,17px)!important;font-weight:850!important;line-height:1.15!important;text-align:center;margin:1px 0 7px!important;color:#1d2734!important;}
+ .ws-pdf-week-details{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:4px;margin:0 1px 6px;}
+ .ws-pdf-week-detail-line{display:flex;align-items:baseline;gap:4px;min-width:0;border-bottom:1px solid #858b92;white-space:nowrap;overflow:hidden;}
+ .ws-pdf-week-detail-line.ws-pdf-week-head-missing{box-sizing:border-box;background:#ffe69a!important;border:1px solid #d6a83a!important;border-radius:3px;padding:2px 3px;}
+ .ws-pdf-week-signature-missing{cursor:pointer;touch-action:manipulation;}
+ .ws-pdf-week-signature-missing:focus-visible{outline:3px solid #a67515;outline-offset:1px;}
+ .ws-pdf-week-detail-line strong{font-size:clamp(6px,1.65vw,9px);line-height:1.3;font-weight:850;flex:0 0 auto;color:#202a35!important;}
+ .ws-pdf-week-detail-line>span{font-size:clamp(6.4px,1.8vw,10px);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#202a35;}
+ .ws-pdf-week-notice{margin:0 0 5px!important;text-align:center;color:#27313b!important;font-size:clamp(6px,1.5vw,8px)!important;font-weight:800;line-height:1.15;}
+ .ws-pdf-week-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed;border-collapse:collapse;border-spacing:0;background:#fff;color:#202a35;font-family:Arial,Helvetica,sans-serif;}
+ .ws-pdf-week-table .ws-pdf-col-day{width:4%;}.ws-pdf-week-table .ws-pdf-col-start{width:8.5%;}.ws-pdf-week-table .ws-pdf-col-finish{width:8.5%;}.ws-pdf-week-table .ws-pdf-col-lodge{width:7%;}.ws-pdf-week-table .ws-pdf-col-hours{width:7%;}.ws-pdf-week-table .ws-pdf-col-site{width:13%;}.ws-pdf-week-table .ws-pdf-col-am{width:26%;}.ws-pdf-week-table .ws-pdf-col-pm{width:26%;}
+ .ws-pdf-week-table th,.ws-pdf-week-table td{box-sizing:border-box;min-width:0;border:1px solid #868a8e!important;padding:2px 1px;vertical-align:top;overflow:hidden;color:#26323f;}
+ .ws-pdf-week-table thead th{height:34px;text-align:center;vertical-align:middle;background:#eceff2!important;font-size:clamp(5.5px,1.55vw,9px);font-weight:850;line-height:1.15;overflow-wrap:anywhere;}
+ .ws-pdf-week-table thead th span,.ws-pdf-week-table thead th small{display:block;font-size:inherit;line-height:1.2;}
+ .ws-pdf-week-table thead th small:empty{display:none;}
+ .ws-pdf-week-table tbody tr{height:clamp(50px,14vw,81px);cursor:pointer;touch-action:manipulation;}
+ .ws-pdf-week-table tbody tr:focus-visible{outline:3px solid #2575bb;outline-offset:-2px;}
+ .ws-pdf-week-table tbody tr:active td,.ws-pdf-week-table tbody tr:active th{filter:brightness(.94);}
+ .ws-pdf-week-table .ws-pdf-week-weekday{position:relative;background:#f0f2f4!important;vertical-align:middle;text-align:center;padding:0!important;}
+ .ws-pdf-week-weekday>span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:850;font-size:clamp(6px,1.65vw,10px);line-height:1;white-space:nowrap;margin:auto;}
+ .ws-pdf-week-table .ws-pdf-week-cell{position:relative;font-size:clamp(6px,1.65vw,9px);line-height:1.17;background:#fff;}
+ .ws-pdf-week-table .ws-pdf-week-cell-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;max-height:calc(clamp(50px,14vw,81px) - 5px);overflow:hidden;overflow-wrap:anywhere;word-break:normal;white-space:pre-line;}
+ .ws-pdf-week-table .ws-pdf-week-missing{background:#ffe69a!important;box-shadow:inset 0 0 0 1px #e2b84b;}
+ .ws-pdf-week-table .ws-pdf-week-missing .ws-pdf-week-cell-text{font-weight:750;color:#603b00;}
+ .ws-pdf-week-table .ws-pdf-week-off td{background:#edf0f2!important;color:#8993a0;}
+ .ws-pdf-week-table .ws-pdf-week-off .ws-pdf-week-weekday{background:#e0e4e8!important;}
+ .ws-pdf-week-table .ws-pdf-week-off-work .ws-pdf-week-cell-text{color:#9ba6b1;font-weight:800;}
+ .ws-pdf-week-photo-count{position:absolute;bottom:2px;right:2px;display:block;border:1px solid #90bbdf;border-radius:2px;padding:1px 2px;background:#e6f3ff;color:#245f91;font:800 clamp(6px,1.6vw,9px)/1 Arial,sans-serif;white-space:nowrap;}
+ .ws-pdf-week-photo-count[hidden]{display:none!important;}
+ .ws-pdf-week-table tfoot td{height:23px;vertical-align:middle;font-size:clamp(6.5px,1.75vw,10px);font-weight:850;background:#f5f6f7!important;padding:3px 2px;}
+ .ws-pdf-week-table tfoot td:first-child{text-align:left;}
+ html[data-theme=dark] #sheetMainBody .ws-pdf-week-overview{background:#fff!important;color:#1d2734!important;}
+ html[data-theme=dark] .ws-pdf-week-table :is(th,td){color:#202a35!important;}
+ html[data-theme=dark] .ws-pdf-week-table .ws-pdf-week-missing .ws-pdf-week-cell-text{color:#603b00!important;}
+}
+/* v20: identical page heading in One day and Full week. The original Full
+   week sheet stays editable, and both modes share the same Check status. */
+@media(max-width:1023px){
+ /* Leave real scroll room for Check / Preview above Safari's fixed bottom bars. */
+ html body[data-page=week][data-sheet-view=full-week-overview] main{
+  padding-bottom:calc(182px + env(safe-area-inset-bottom))!important;
+ }
+ html body[data-page=week][data-sheet-view=full-week-overview] #sheetMainBody .ws-pdf-week-overview{
+  scroll-margin-top:calc(4px + env(safe-area-inset-top));
+ }
+}
+@media(max-width:1023px){
+ html body[data-page=week] .draft-card .spv-week-total.ws-check-status{
+  background:#20784c!important;color:#fff!important;border:2px solid #20784c!important;
+  box-shadow:none!important;justify-content:center!important;gap:10px!important;
+ }
+ html body[data-page=week] .draft-card .spv-week-total.ws-check-status.needs-check{
+  background:#ffedb5!important;color:#62420e!important;border-color:#d4a84b!important;
+  justify-content:space-between!important;
+ }
+ html body[data-page=week] .draft-card .spv-week-total.ws-check-status :is(#premiumTotal,#premiumLodge){display:none!important;}
+ html body[data-page=week] .draft-card .spv-week-total.ws-check-status>span:first-child{
+  font-size:clamp(14px,3.8vw,18px)!important;line-height:1.2!important;letter-spacing:0!important;
+  font-weight:850!important;color:inherit!important;
+ }
+ html body[data-page=week] .draft-card .spv-week-total.ws-check-status .ws-week-check-action{
+  display:inline-flex!important;align-items:center!important;white-space:nowrap!important;
+  font-size:clamp(14px,3.8vw,18px)!important;line-height:1.2!important;font-weight:900!important;
+  color:inherit!important;letter-spacing:.04em;
+ }
+ html body[data-page=week] .draft-card .spv-week-total.ws-check-status .ws-week-check-action[hidden]{display:none!important;}
+}
+
+#sheetMainBody .ws-edit-setup-field{min-width:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;border:0;cursor:pointer;overflow-wrap:anywhere}
+#sheetMainBody .ws-edit-setup-field.ws-grid-meta-date{text-align:right}
+#sheetMainBody .ws-edit-setup-field.ws-pdf-week-detail-line{border-bottom:1px solid #858b92}
+#sheetMainBody .ws-edit-setup-field:focus-visible{outline:2px solid #3875c4;outline-offset:2px}
+
+/* Full week on phones: keep the same yellow/green Check as One day fixed
+   safely ABOVE the app's bottom bar, even while Safari expands its toolbar. */
+@media(max-width:1023px){
+ html body[data-page=week][data-sheet-view=full-week-overview] #wsTestMobileFooter.ws-full-week-check-footer:not([hidden]){
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html body[data-page=week][data-sheet-view=full-week-overview] #wsTestMobileFooter.ws-full-week-check-footer .ws-test-footer-check{
+  height:48px!important;min-height:48px!important;font-size:16px!important;
+ }
+ html body[data-page=week][data-sheet-view=full-week-overview] main{
+  padding-bottom:calc(204px + env(safe-area-inset-bottom))!important;
+ }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  html.ws-iphone-home-screen body[data-page=week] #sheetMainBody .ws-single-day .ws-edit-table tbody tr:not(.ws-grid-off) > :is(td:nth-child(4), td:nth-child(5)) {
+    padding-bottom: 22px !important;
+  }
+}
+
+/* Map apps stay grouped with their job site. */
+.job-map-card{padding:10px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.job-map-card:last-child{border-bottom:0}
+.job-map-card h3{margin:0 0 8px;font-size:15px;overflow-wrap:anywhere}
+.job-map-links{display:flex;flex-wrap:wrap;gap:6px}
+.job-map-links .button{flex:1 1 auto;display:grid;place-items:center;text-align:center;min-height:44px;padding:6px;font-size:13px;text-decoration:none}
+
+
+/* DARK MODE FIX — mobile single-day Timesheet.
+   Keep every control readable when the surrounding page uses the dark theme. */
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-edit-table tbody :is(th,td) {
+  background: #252e38 !important;
+  color: #edf2f7 !important;
+  border-color: #465363 !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-edit-table tbody th {
+  background: #303b48 !important;
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-edit-table :is(input:not([type="checkbox"]),select,textarea) {
+  background: #1b222b !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #536274 !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
+  caret-color: #ffffff !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-edit-table :is(input,select,textarea)::placeholder {
+  color: #aebbc9 !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #aebbc9 !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-edit-table :is(.preview-field-label,.ws-day-field-name,.ws-grid-hours-value,.ws-location-line,.ws-location-placeholder) {
+  color: #e6edf5 !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-grid-worked {
+  background: #303b48 !important;
+  color: #edf2f7 !important;
+  border-color: #66788c !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-grid-worked:has(input:checked) {
+  background: #294b70 !important;
+  color: #ffffff !important;
+  border-color: #83b4ed !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-day-work-actions button {
+  background: #34495f !important;
+  color: #f2f6fb !important;
+  border-color: #637d99 !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-day-work-actions .ws-day-edit-button {
+  background: #3b5d82 !important;
+  color: #ffffff !important;
+  border-color: #83a9d2 !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-sheet-day-picker {
+  background: #252e38 !important;
+  color: #edf2f7 !important;
+  border-color: #536274 !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-edit-table :is(button,.ws-time-trigger,.ws-location-mini-pill) {
+  color: #edf2f7 !important;
+}
+
+/* DARK MODE FIX 2 — keep the Site picker readable in the single-day timesheet.
+   The empty-site warning keeps its outline, but the control itself must not
+   retain the pale yellow light-theme fill with a low-contrast placeholder. */
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-location-picker-field .ws-location-mini-pill {
+  background: #1b222b !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #536274 !important;
+  box-shadow: none !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-location-picker-field .ws-location-mini-pill :is(.ws-location-line,.ws-location-placeholder) {
+  color: #e6edf5 !important;
+  -webkit-text-fill-color: #e6edf5 !important;
+}
+html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws-location-picker-field .ws-location-mini-pill .ws-location-placeholder {
+  color: #aebbc9 !important;
+  -webkit-text-fill-color: #aebbc9 !important;
+}

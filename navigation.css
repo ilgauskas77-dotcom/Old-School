@@ -1,0 +1,705 @@
+.tools-page[hidden]{display:none!important}
+:root{--nav-bg:#f5f6f8;--nav-card:#fff;--nav-ink:#202630;--nav-muted:#69717d;--nav-line:#e0e4e9;--nav-accent:#344f69}
+:root[data-theme=dark]{color-scheme:dark;--nav-bg:#11151a;--nav-card:#1c222a;--nav-ink:#eff2f5;--nav-muted:#a8b2be;--nav-line:#35404d;--nav-accent:#9cc1df}
+html{scroll-padding-top:90px!important;background:var(--nav-bg)!important}
+html body[data-page]{display:block!important;min-height:100dvh!important;padding:0!important;background:var(--nav-bg)!important;color:var(--nav-ink)!important;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important}
+html body[data-page] header{position:fixed!important;inset:0 0 auto!important;z-index:100!important;box-sizing:border-box!important;height:calc(68px + env(safe-area-inset-top))!important;padding:calc(10px + env(safe-area-inset-top)) 20px 10px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;background:var(--nav-card)!important;border-bottom:1px solid var(--nav-line)!important;box-shadow:none!important}
+html body[data-page] .brand{color:var(--nav-ink)!important;gap:8px!important;white-space:nowrap}
+.snap-camera-mark{width:29px!important;height:29px!important}
+.snap-brand-title{font-size:19px!important;letter-spacing:-.7px!important}
+.snap-brand-the{font-size:inherit!important}
+html body[data-page] .header-actions{display:flex!important;gap:6px!important}
+.header-actions button{font-family:inherit!important;font-weight:600!important;font-size:12px!important;line-height:1!important;min-height:36px!important;padding:8px 12px!important;border:1px solid var(--nav-line)!important;border-radius:10px!important;background:var(--nav-bg)!important;color:var(--nav-ink)!important;box-shadow:none!important;white-space:nowrap}
+html body[data-page] main{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:960px!important;margin:0 auto!important;padding:calc(88px + env(safe-area-inset-top)) 16px calc(102px + env(safe-area-inset-bottom))!important;min-height:0!important;flex:none!important}
+.page-heading{margin:0 2px 20px}
+.page-heading h1{font-size:30px!important;line-height:1.15!important;letter-spacing:-1px!important;margin:5px 0 7px!important;color:var(--nav-ink)!important}
+.page-heading p{font-size:14px;color:var(--nav-muted);margin:0;line-height:1.5}
+.page-heading .eyebrow{font-size:10px;letter-spacing:1.6px;color:var(--nav-muted)}
+html body[data-page] .extra-options,html body[data-page] #detailsBack,html body[data-page] #backToDetails,html body[data-page] .ws-bottom-note{display:none!important}
+html body[data-page] .workspace{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;min-height:0!important}
+html body[data-page] .basics,html body[data-page] .work-card,html body[data-page] .draft-card,html body[data-page] .tools-page{display:none!important}
+html body[data-page=details] .basics,html body[data-page=photos] .work-card,html body[data-page=week] .draft-card,html body[data-page=tools] .tools-page{display:block!important;position:static!important;min-height:0!important;height:auto!important;max-width:none!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:22px!important;border:1px solid var(--nav-line)!important;border-radius:18px!important;background:var(--nav-card)!important;box-shadow:0 4px 24px #00000004!important}
+html body[data-page] .section-title{margin:0 0 18px!important}
+html body[data-page] .basics .section-title{display:none!important}
+html body[data-page] .basics .grid.three{display:grid!important;grid-template-columns:1fr!important;gap:18px!important}
+html body[data-page] .week-choice-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important}
+html body[data-page] .foreman-row,html body[data-page] .foreman-basic{display:block!important;width:100%!important;margin:0!important}
+html body[data-page] label{font-size:13px!important;color:var(--nav-ink)!important;line-height:1.4!important;gap:7px!important}
+html body[data-page] input,html body[data-page] select,html body[data-page] textarea,html body[data-page] #chooseMonday{box-sizing:border-box!important;background:var(--nav-bg)!important;color:var(--nav-ink)!important;border:1px solid var(--nav-line)!important;border-radius:10px!important;min-height:46px!important;font-size:16px!important;padding:10px 12px!important;box-shadow:none!important}
+html body[data-page] .mobile-detail-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin:24px 0 0!important}
+html body[data-page] .button{font-size:14px!important;min-width:0!important;min-height:46px!important;height:auto!important;padding:12px 14px!important;border-radius:10px!important;line-height:1.35!important;box-shadow:none!important}
+html body[data-page] .button.primary{background:#344f69!important;color:#fff!important;border:1px solid #344f69!important}
+html body[data-page] .button.secondary{background:var(--nav-bg)!important;color:var(--nav-ink)!important;border:1px solid var(--nav-line)!important}
+html body[data-page=photos] .photo-day-picker{display:block!important;margin:0 0 16px!important}
+html body[data-page=photos] #days{display:flex!important;gap:5px!important;overflow:auto!important}
+html body[data-page=photos] #days button{flex:1!important;min-width:32px!important;min-height:42px!important}
+html body[data-page=photos] .upload-box{display:block!important;padding:24px 12px!important;background:var(--nav-bg)!important;border:1px dashed var(--nav-line)!important;border-radius:14px!important;min-height:0!important}
+html body[data-page=photos] .upload-box h3{font-size:20px!important;margin:10px 0!important}
+html body[data-page=photos] .upload-box p{font-size:13px!important;color:var(--nav-muted)!important}
+html body[data-page=photos] .analyse-actions{position:static!important;padding:0!important;margin:14px 0!important;background:none!important;box-shadow:none!important}
+html body[data-page=photos] #analyse:not([hidden]),html body[data-page=photos] #analysisStatus,html body[data-page=photos] #review:not([hidden]){display:block!important}
+html body[data-page=photos] #photoContinue{margin:16px 0 0!important}
+html body[data-page] #analysisStatus:empty{display:none!important}
+.bottom-nav{position:fixed;z-index:100;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px max(10px,calc((100vw - 700px)/2)) calc(8px + env(safe-area-inset-bottom));background:var(--nav-card);border-top:1px solid var(--nav-line);box-shadow:0 -4px 22px #00000005}
+.bottom-nav button{border:0;background:transparent;color:var(--nav-muted);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:52px;border-radius:12px;font-family:inherit;font-weight:600;font-size:11px;line-height:1.3;cursor:pointer}
+.bottom-nav svg{width:23px;height:23px}
+.bottom-nav button[aria-current=page]{background:var(--nav-bg);color:var(--nav-accent)}
+.bottom-nav button[aria-current=page]:before{content:'';height:3px;width:18px;background:var(--nav-accent);position:absolute;top:0;border-radius:0 0 4px 4px}
+#toolsGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.tools-help{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tools-page h2{font-size:19px;margin:0}
+.tools-page .small{color:var(--nav-muted);line-height:1.6}
+#clearDraft{color:#b64545!important;background:var(--nav-bg)!important;border:1px solid var(--nav-line)!important}
+html body[data-page] #saveState{margin-bottom:0}
+html body[data-page] .quick-review-actions{display:none!important}
+html body[data-page] dialog{max-height:calc(100dvh - 40px)!important;overscroll-behavior:contain;box-sizing:border-box}
+body:has(dialog[open]){overflow:hidden!important}
+html[data-theme=dark] body[data-page] :is(dialog,.main-day-card,.main-sheet-day,.spv-week-total,.timesheet-signoff,.about-feature,.pdf-readable-preview){background:var(--nav-card)!important;color:var(--nav-ink)!important;border-color:var(--nav-line)!important}
+html[data-theme=dark] body[data-page] :is(h1,h2,h3,h4,p,strong,summary,label,.small){color:inherit}
+html[data-theme=dark] body[data-page] .draft-card *{border-color:var(--nav-line)!important}
+html[data-theme=dark] body[data-page] .draft-card :is(details,summary,section,article){background-color:var(--nav-card)!important;color:var(--nav-ink)!important}
+@media(max-width:600px){html body[data-page] header{padding-left:14px!important;padding-right:14px!important}
+html body[data-page] main{padding-left:12px!important;padding-right:12px!important}
+.snap-brand-title{font-size:17px!important}
+.snap-camera-mark{display:none!important}
+html body[data-page=details] .basics,html body[data-page=photos] .work-card,html body[data-page=week] .draft-card,html body[data-page=tools] .tools-page{padding:18px!important}
+html body[data-page] .week-choice-row{grid-template-columns:1fr!important;gap:18px!important}
+html body[data-page] .mobile-detail-actions{grid-template-columns:1fr!important}
+.page-heading{margin-bottom:16px}
+#toolsGrid,.tools-help{grid-template-columns:1fr}
+.bottom-nav button{font-size:11px}
+.header-actions button{font-size:12px!important}}
+.details-intro{display:none}
+html body[data-page=details] .details-intro{display:block;margin:0 0 16px;padding:22px 24px;border-radius:18px;background:linear-gradient(120deg,#273541,#17232e);color:#fff;overflow:hidden;position:relative}
+.details-intro:after{content:'';position:absolute;width:150px;height:150px;border:1px solid #ffffff12;border-radius:50%;right:-48px;top:-40px;pointer-events:none}
+.intro-kicker{font-size:9px;font-weight:600;letter-spacing:1.8px;color:#c2ced8}
+html body[data-page=details] .details-intro h2{font-size:clamp(25px,4vw,34px)!important;font-weight:700!important;line-height:1.12!important;letter-spacing:-1px!important;margin:10px 0!important;color:#fff!important}
+html body[data-page=details] .details-intro h2 span{color:#b8cad8!important}
+html body[data-page=details] .details-intro p{font-size:13px!important;line-height:1.55!important;font-weight:400!important;color:#d5dde5!important;margin:0!important}
+html body[data-page=details] #detailsBack{display:flex!important;align-items:center!important;justify-content:center!important}
+html body[data-page=details] .mobile-detail-actions :is(#detailsBack,#detailsContinue){min-height:48px!important;height:auto!important;font-size:14px!important;font-weight:600!important;padding:12px 14px!important}
+html body[data-page=details] .basics :is(label,.local-pill){font-family:inherit!important;font-weight:500!important}
+html body[data-page=details] .basics input::placeholder{font-weight:400!important;color:var(--nav-muted)!important;opacity:1}
+html body[data-page=photos] .photo-explainer{margin:20px 0 0!important;border:1px solid var(--nav-line);border-radius:14px;overflow:hidden;background:var(--nav-bg);display:grid;grid-template-columns:180px 1fr}
+.photo-explainer-image{position:relative;min-height:190px;overflow:hidden}
+.photo-explainer-image img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.photo-explainer-image:after{content:'';position:absolute;inset:50% 0 0;background:linear-gradient(transparent,#0009)}
+.photo-explainer-image>span{position:absolute;bottom:14px;left:14px;right:10px;color:#fff;font-size:9px;font-weight:600;letter-spacing:1.2px;z-index:1}
+.photo-explainer-copy{padding:18px}
+html body[data-page=photos] .photo-explainer h2{font-size:17px!important;line-height:1.3!important;font-weight:650!important;letter-spacing:-.3px!important;margin:0 0 14px!important;color:var(--nav-ink)!important}
+.photo-explainer ol{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.photo-explainer li{display:flex;align-items:flex-start;gap:10px;color:var(--nav-ink);font-size:13px;line-height:1.5;font-weight:400}
+.photo-explainer li b{display:flex;align-items:center;justify-content:center;flex:0 0 23px;height:23px;border-radius:7px;background:var(--nav-card);border:1px solid var(--nav-line);color:var(--nav-accent);font-size:11px;font-weight:600}
+html body[data-page=photos] .photo-optional{border-top:1px solid var(--nav-line);padding-top:12px;margin:14px 0 0!important;font-size:12px!important;line-height:1.6!important;color:var(--nav-muted)!important;font-weight:400!important}
+.photo-optional strong{font-weight:600;color:var(--nav-ink)}
+html body[data-page] #aboutDialog :is(p,.about-feature span){font-family:inherit!important;font-size:14px!important;line-height:1.65!important;font-weight:400!important;color:var(--nav-ink)!important}
+html body[data-page] #aboutDialog :is(.about-feature strong,.about-lead strong,.about-punch strong,.about-caution strong){font-family:inherit!important;font-size:14px!important;line-height:1.65!important;font-weight:600!important;color:var(--nav-ink)!important}
+@media(max-width:600px){html body[data-page=details] .details-intro{padding:19px 20px!important}
+html body[data-page=details] .mobile-detail-actions{gap:9px!important;margin-top:20px!important}
+html body[data-page=photos] .photo-explainer{grid-template-columns:1fr}
+.photo-explainer-image{height:132px;min-height:132px}
+.photo-explainer-image img{object-position:center 56%}
+.photo-explainer-copy{padding:16px}}
+html{scroll-behavior:auto!important}
+html body[data-page=photos] .photo-explainer{grid-template-columns:minmax(105px,34%) minmax(0,1fr)!important;margin:0 0 20px!important;max-width:600px}
+html body[data-page=photos] .photo-explainer-image{height:auto!important;min-height:162px!important}
+html body[data-page=photos] .photo-explainer-copy{min-width:0;padding:16px 14px!important}
+html body[data-page=photos] .photo-explainer h2{font-size:16px!important;margin:0 0 12px!important}
+html body[data-page=photos] .photo-explainer ol{gap:10px}
+html body[data-page=photos] .photo-explainer li{font-size:12px;gap:8px;line-height:1.45}
+html body[data-page=photos] .photo-explainer li b{flex-basis:21px;height:21px;font-size:10px}
+html body[data-page=photos] .photo-explainer-image>span{font-size:8px;line-height:1.5;left:10px;bottom:10px;letter-spacing:.7px}
+html body[data-page=photos] .photo-optional{grid-column:1/-1;margin:0!important;padding:12px 14px!important;background:var(--nav-card);font-size:12px!important}
+@media(max-width:360px){html body[data-page=photos] .photo-explainer{grid-template-columns:95px minmax(0,1fr)!important}
+html body[data-page=photos] .photo-explainer-copy{padding:14px 10px!important}}
+html body[data-page=photos] .photo-explainer-image{min-height:142px!important}
+html body[data-page=photos] .photo-explainer-image:after{display:none}
+html body[data-page=photos] .photo-explainer-copy{padding:12px 14px!important}
+html body[data-page=photos] .photo-explainer h2{margin-bottom:9px!important}
+html body[data-page=photos] .photo-explainer ol{gap:8px}
+html body[data-page=photos] .photo-optional{padding:10px 14px!important}
+html body[data-page=photos] .photo-explainer{margin-bottom:16px!important}
+html body[data-page=week] .day-editor-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+html body[data-page=week] .day-editor-actions .weekend-work-toggle{margin:0!important;flex:1;min-width:0}
+html body[data-page=week] .day-collapse{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:40px;padding:8px 12px;border:1px solid var(--nav-line);border-radius:9px;background:var(--nav-bg);color:var(--nav-ink);font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer}
+html body[data-page=week] .day-collapse:focus-visible{outline:2px solid var(--nav-accent);outline-offset:3px}
+html body[data-page=week] .day-editor-footer{display:flex;justify-content:flex-end;padding-top:4px}
+html body[data-page=week] .day-editor-footer .day-collapse{min-height:44px;padding:10px 16px}
+html body[data-page=tools] .tools-help{grid-template-columns:1fr}
+.tools-version{margin:20px 0 8px!important}
+.review-invitation{border-top:1px solid var(--nav-line);padding-top:14px;margin-top:12px}
+.review-invitation p{font-size:13px;line-height:1.6;color:var(--nav-muted);margin:0 0 12px}
+.unified-guide{padding:16px;border:1px solid var(--nav-line);border-radius:12px;margin-bottom:18px;background:var(--nav-bg)}
+.unified-guide h3{margin:0 0 10px;font-size:17px}
+.unified-guide ol{padding-left:20px;line-height:1.7;font-size:14px}
+.review-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.review-dialog-head h2{margin:0}
+.review-dialog-head button{min-width:40px;min-height:40px;border:1px solid var(--nav-line);border-radius:10px;background:var(--nav-bg);color:var(--nav-ink);font-size:23px}
+.review-dialog p{line-height:1.55;margin:12px 0 0}
+#questionForm{display:grid;gap:8px;margin-top:14px}
+#questionForm :is(input,textarea){display:block;width:100%;box-sizing:border-box}
+#questionForm textarea{resize:vertical}
+#questionForm button{margin-top:6px}
+#questionStatus:empty{margin-top:-8px}
+html body[data-page=tools] #toolsGrid{grid-template-columns:1fr;gap:10px;margin-bottom:16px}
+html body[data-page=tools] #clearDraft{color:var(--nav-ink)!important;font-weight:600!important}
+html body[data-page=tools] .tools-help{margin-top:10px}
+html body[data-page=tools] .review-invitation{margin-top:0;padding-top:12px}
+html body[data-page=tools] .tools-version{margin:0 0 5px!important}
+html body[data-page=tools] .review-invitation>p:not(.tools-version){white-space:nowrap;margin-bottom:12px}
+html body[data-page=tools] #toolsGrid>button{font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important}
+html body[data-page=tools] #toolsGrid>#clearDraft{color:#bd3535!important}
+html[data-theme=dark] body[data-page=tools] #toolsGrid>#clearDraft{color:#ff9999!important}
+.tools-version-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap;margin:0 0 12px;color:var(--nav-muted);font-size:12px;line-height:1.5}
+html body[data-page=tools] .tools-version-line{flex-wrap:wrap;white-space:normal;gap:4px 8px}
+html body[data-page=tools] #appUpdateStatus{min-width:0;overflow-wrap:anywhere;text-align:right}
+html body[data-page=details] .details-intro{padding:15px 20px!important;margin-bottom:12px!important}
+html body[data-page=details] .details-intro h2{margin:8px 0 0!important}
+@media(max-width:360px){.tools-version-line{font-size:11px;gap:6px}}
+@media(display-mode:browser) and (max-width:600px) and (max-height:740px){html body[data-page] main{padding-top:calc(80px + env(safe-area-inset-top))!important}
+.page-heading{margin-bottom:12px}
+.page-heading h1{font-size:27px!important;margin-top:3px!important;margin-bottom:4px!important}
+.page-heading p{font-size:13px;line-height:1.4}
+html body[data-page=details] .details-intro{padding:12px 18px!important;margin-bottom:10px!important}
+html body[data-page=details] .details-intro h2{font-size:25px!important;margin-top:6px!important}
+html body[data-page=details] .basics{padding:15px!important}
+html body[data-page=details] .basics .grid.three,html body[data-page=details] .week-choice-row{gap:12px!important}
+html body[data-page=details] .mobile-detail-actions{margin-top:14px!important;gap:8px!important}}
+html body[data-page=week] .day-collapse-close{width:42px;min-height:42px;padding:4px!important;font-size:25px;font-weight:400}
+html body[data-page] :is(input,textarea,select){scroll-margin-top:110px;scroll-margin-bottom:100px}
+@media(display-mode:browser) and (max-width:600px){html body[data-page] main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}}
+@media(max-width:600px){html.ws-keyboard body[data-page] .bottom-nav{visibility:hidden;pointer-events:none}
+html.ws-keyboard body[data-page] main{padding-bottom:calc(24px + var(--ws-keyboard-inset,0px))!important}}
+@media(display-mode:browser) and (max-width:600px) and (max-height:740px){html body[data-page=photos] .photo-explainer-copy{padding:10px 12px!important}
+html body[data-page=photos] .photo-explainer-image{min-height:130px!important}
+html body[data-page=photos] .upload-box{padding:16px 10px!important}
+html body[data-page=photos] .photo-explainer{margin-bottom:12px!important}}
+@media(max-width:600px){html body[data-page=details] .basics .grid.three,html body[data-page=details] .basics .week-choice-row{gap:12px!important}
+html body[data-page=details] .basics .mobile-detail-actions{margin-top:15px!important}}
+@media(display-mode:browser) and (max-width:600px) and (max-height:740px){html body[data-page=details] .basics .grid.three,html body[data-page=details] .basics .week-choice-row{gap:9px!important}
+html body[data-page=details] .basics .mobile-detail-actions{margin-top:11px!important}}
+@media(max-width:600px){html body[data-page=week] .timesheet-signoff #openSignature,html body[data-page=week] .export-actions #previewPDF{box-sizing:border-box!important;height:58px!important;min-height:58px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:11px 12px!important}}
+
+html body[data-page=week] .day-editor-footer{justify-content:space-between;gap:10px}
+html body[data-page=week] .day-editor-footer .day-repeat{margin-right:auto}
+html body[data-page=week] .day-repeat:disabled{opacity:.45;cursor:default}
+@media(max-width:360px){html body[data-page=week] .day-editor-footer .day-collapse{font-size:11px;padding:10px}}
+
+/* New Old School mark replaces the old WorkSnap mascot portrait. */
+html body[data-page=details] .details-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px!important;background:linear-gradient(120deg,#30363c,#1c2025)}
+html body[data-page=details] .details-intro h2{font-size:clamp(32px,8.2vw,44px)!important;line-height:1.08!important;margin:0!important;letter-spacing:-1.2px!important;min-width:0}
+html body[data-page=details] .details-intro h2 span{color:#c8cfd5!important}
+.details-intro:after{display:none}
+.intro-portrait{display:block;box-sizing:border-box;width:88px;height:88px;flex:0 0 88px;border-radius:50%;background:#252b32 url('icons/old-school-v007u5-192.png') center / cover no-repeat;border:2px solid #bfc7cd66;box-shadow:0 5px 18px #0004}
+@media(max-width:360px){html body[data-page=details] .details-intro{padding:18px!important;gap:8px}.intro-portrait{width:64px;height:64px;flex-basis:64px}}
+
+/* Update 16: consistent primary action dimensions across all three steps. */
+:root{--ws-action-height:48px}
+html body[data-page=details] .basics .mobile-detail-actions :is(#detailsBack,#detailsContinue),
+html body[data-page=photos] .work-card #photoContinue,
+html body[data-page=week] .draft-card .timesheet-signoff #openSignature,
+html body[data-page=week] .draft-card .export-actions #previewPDF,
+html body[data-page=week] .draft-card .spv-week-total{
+ box-sizing:border-box!important;height:var(--ws-action-height)!important;min-height:var(--ws-action-height)!important;
+ padding:10px 14px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;border-radius:10px!important;
+}
+html body[data-page=week] .draft-card .spv-week-total{justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
+html body[data-page=week] .draft-card .spv-week-total strong{font-size:18px!important;white-space:nowrap}
+html body[data-page=week] .draft-card .spv-week-total .spv-lodge-total{font-size:12px!important;white-space:nowrap}
+.action-choice-separator{display:flex;align-items:center;justify-content:center;color:var(--nav-ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1.35;text-align:center}
+html body[data-page=details] .basics .mobile-detail-actions{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important}
+html body[data-page=photos] .work-card #photoContinue{margin-top:24px!important}
+@media(max-width:600px){
+ html body[data-page=details] .basics .mobile-detail-actions{grid-template-columns:1fr!important;gap:5px!important}
+}
+
+/* Update 18: muted dark-theme controls and an inverse theme switch. */
+html body[data-page] .header-actions #themeToggle{background:#303c49!important;color:#f0f3f6!important;border-color:#465564!important}
+html[data-theme=dark] body[data-page] .header-actions #themeToggle,
+html[data-theme=dark] body[data-page=photos] .work-card #days button:not([aria-pressed=true]){background:#a5b5c5!important;color:#1b2a39!important;border-color:#8eA2b6!important;box-shadow:none!important}
+html[data-theme=dark] body[data-page=photos] .work-card #days button[aria-pressed=true]{background:#275fb5!important;color:#f0f4fa!important;border-color:#4276c4!important;box-shadow:none!important}
+html[data-theme=dark] body[data-page] .header-actions #themeToggle:hover,
+html[data-theme=dark] body[data-page=photos] .work-card #days button:not([aria-pressed=true]):hover{background:#b3c1cf!important}
+
+/* Update 19: readable labels and dates on dark surfaces. */
+html[data-theme=dark] body[data-page] header .brand.snapvegraft-brand .snap-brand-title{color:var(--nav-ink)!important}
+html[data-theme=dark] body[data-page] header .brand.snapvegraft-brand .snap-brand-title .snap-brand-the{color:#9cc1df!important}
+html[data-theme=dark] body[data-page] .work-card .photo-day-picker-heading,
+html[data-theme=dark] body[data-page] .work-card .photo-day-picker-heading :is(strong,span),
+html[data-theme=dark] body[data-page] #sheetMainBody :is(.preview-day-heading,.aligned-day-title,.aligned-weekday,.aligned-date,.main-day-status),
+html[data-theme=dark] body[data-page] .timesheet-signoff>label{color:var(--nav-ink)!important}
+html[data-theme=dark] body[data-page] #sheetMainBody .main-day-status small{color:#e5bc78!important}
+html[data-theme=dark] body[data-page] #sheetMainBody .main-day-status small.idle-label,
+html[data-theme=dark] body[data-page] #sheetMainBody .preview-day-idle .main-day-status{color:var(--nav-muted)!important}
+html[data-theme=dark] body[data-page] .timesheet-signoff #openSignature{background:var(--nav-bg)!important;color:#afcce9!important;border-color:#526a83!important}
+
+/* Update 20: week total opens the existing timesheet check. */
+html body[data-page] .spv-week-total[role=button]{cursor:pointer}
+html body[data-page] .spv-week-total[role=button]:focus-visible{outline:2px solid var(--nav-accent);outline-offset:3px}
+
+/* Update 22: show only the centered check prompt until complete. */
+html body[data-page=week] .draft-card .spv-week-total.needs-check{justify-content:center!important}
+html body[data-page=week] .draft-card .spv-week-total.needs-check :is(#premiumTotal,#premiumLodge){display:none!important}
+
+.page-title-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.page-title-row #stepHelpOpen{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:9px;border-radius:50%;border:1px solid var(--nav-line);background:var(--nav-bg);color:var(--nav-ink);cursor:pointer}
+#stepHelpOpen svg{width:24px;height:24px}#stepHelpOpen:focus-visible{outline:3px solid var(--nav-ink);outline-offset:3px}
+body[data-page=tools] #stepHelpOpen{display:none}
+.step-help-dialog{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 48px);overflow:auto;padding:24px;border:1px solid #89939c55;border-radius:22px;background:#f5f6f8;color:#232a31;box-shadow:0 20px 70px #0005}
+.step-help-dialog::backdrop{background:#111922a8}.step-help-head{display:flex;align-items:center;gap:12px;justify-content:space-between}.step-help-head h2{font-size:21px;margin:0}.step-help-head button{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid #89939c55;background:transparent;color:inherit;font-size:28px}.step-help-dialog p{font-size:16px;line-height:1.65;margin:18px 0 24px}
+.step-help-dialog[open]::backdrop{animation:wsHelpBackdropIn .3s ease-out both}
+@keyframes wsHelpBackdropIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.step-help-dialog[open]::backdrop{animation:none}}
+html[data-theme=dark] .step-help-dialog{background:#242a31;color:#eef1f4}
+
+/* Stronger page help and numbered navigation. */
+.page-title-row #stepHelpOpen{width:48px;height:48px;flex-basis:48px;padding:8px;border-width:2px;box-shadow:0 2px 6px #00000012}
+#stepHelpOpen svg{width:28px;height:28px;stroke-width:2.5}
+html body .bottom-nav{gap:6px}
+html body .bottom-nav button{position:relative;font-weight:800;font-size:12px;color:var(--nav-ink);border:1px solid var(--nav-line);background:var(--nav-bg);gap:3px;box-shadow:0 2px 4px #00000009}
+html body .bottom-nav .nav-step-number{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font-size:21px;line-height:1;font-weight:850;letter-spacing:-.5px}
+html body .bottom-nav button[aria-current=page]{background:#303840;color:#fff;border-color:#303840;box-shadow:0 3px 8px #0003}
+html body .bottom-nav button[aria-current=page]:before{display:none}
+html body .bottom-nav svg{width:26px;height:26px;stroke-width:2.2}
+html[data-theme=dark] body .bottom-nav button[aria-current=page]{background:#d9e0e6;color:#17212b;border-color:#d9e0e6}
+
+/* Keep page guides clear without pushing page content down. */
+.page-title-row{position:relative;display:block;padding-right:58px}
+.page-title-row #stepHelpOpen{position:absolute;right:0;top:50%;transform:translateY(-50%);background:#303840!important;color:#fff!important;border-color:#303840!important}
+/* One large, high-contrast question mark: no nested white or black rings. */
+.page-title-row #stepHelpOpen svg{display:none!important}
+.page-title-row #stepHelpOpen::before{content:'?';display:block;color:#fff;font-family:inherit;font-size:34px;font-weight:850;line-height:1;transform:translateY(-4px)}
+/* TEST 63: How to use belongs beside Timesheet only. Start has no help button. */
+.page-title-row .ws-how-to-use-label{display:none}
+html body[data-page=details] .page-title-row{padding-right:0!important}
+html body[data-page=details] #stepHelpOpen{display:none!important}
+html body[data-page=week] .page-title-row{padding-right:126px}
+html body[data-page=week] .page-title-row #stepHelpOpen{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:108px!important;height:36px!important;min-height:36px!important;flex-basis:auto!important;padding:8px 12px!important;border:1px solid var(--nav-line)!important;border-radius:10px!important;background:var(--nav-bg)!important;color:var(--nav-ink)!important;box-shadow:none!important;font-family:inherit!important;font-size:12px!important;font-weight:600!important;line-height:1!important;white-space:nowrap}
+html body[data-page=week] .page-title-row #stepHelpOpen::before{content:none!important}
+html body[data-page=week] .page-title-row .ws-how-to-use-label{display:inline!important}
+/* Old School V2: a visible, readable help action beside the Timesheet title. */
+html body[data-page=week] .page-title-row{padding-right:146px!important}
+html body[data-page=week] .page-title-row #stepHelpOpen{
+ min-width:124px!important;width:124px!important;height:42px!important;min-height:42px!important;
+ padding:9px 13px!important;border:2px solid var(--nav-accent)!important;
+ border-radius:11px!important;background:var(--nav-card)!important;color:var(--nav-ink)!important;
+ font-size:14px!important;font-weight:760!important;letter-spacing:.05px!important;
+ box-shadow:0 2px 7px #182b401b!important
+}
+html body[data-page=week] .page-title-row #stepHelpOpen:active{filter:brightness(.95)}
+/* TEST 63: native Week commencing picker matches the Week template picker. */
+html body[data-page=details] .basics .week-choice-row #chooseMonday{display:none!important}
+
+/* All changing controls in both Smart Bars share the same 44px circle. */
+html body[data-page] .ws-picker-composer .ws-composer-x-toggle,
+html body[data-page] .ws-picker-composer .ws-composer-send,
+html body[data-page] .ws-picker-composer .ws-composer-camera{
+  box-sizing:border-box!important;flex:0 0 44px!important;
+  width:44px!important;min-width:44px!important;max-width:44px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  border-radius:50%!important;align-self:flex-end!important
+}
+html body[data-page] .ws-picker-composer .ws-composer-camera svg{width:27px!important;height:27px!important}
+
+/* Visible, tappable photo count in the actual Old School weekly table. */
+html body[data-page] .ws-edit-table td.ws-grid-photo-cell{position:relative}
+/* Keep all work descriptions aligned at the top; reserve badge room BELOW. */
+html body[data-page] .ws-edit-table td.ws-grid-photo-cell.has-work-photos{padding-top:6px!important;padding-bottom:35px!important}
+html body[data-page] .ws-edit-table td.ws-grid-photo-cell .ws-work-photo-badge{
+  right:6px;top:auto;bottom:5px;min-height:23px;padding:2px 7px;
+  background:#e4f0ff;color:#255a95;border-color:#adc9e8;font-size:11px
+}
+.ws-work-photo-badge svg{display:inline-block;width:16px;height:16px;flex:none;vertical-align:middle}
+.ws-work-photo-badge span{vertical-align:middle}
+
+/* This is a bitmap rendering of the original downloadable PDF, not an HTML copy. */
+.pdf-file-preview .pdf-frame-wrap{background:#cbd5e1!important;overflow:hidden!important}
+.pdf-file-preview #pdfPreviewReadable{display:block;width:100%;height:100%;overflow:auto;box-sizing:border-box;padding:9px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pdf-file-preview #pdfPreviewReadable[hidden]{display:none!important}
+.ws-original-pdf-page{width:max-content;max-width:none;margin:0 auto 12px;background:#fff;box-shadow:0 2px 14px #15263724}
+.ws-original-pdf-canvas{display:block;max-width:none;background:#fff}
+.ws-original-pdf-static{position:relative;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
+.ws-pdf-preview-missing{position:absolute;z-index:1;pointer-events:none;background:rgba(255,213,99,.42);box-shadow:inset 0 0 0 1px rgba(174,123,29,.22)}
+.ws-pdf-required-note{display:block;width:100%;min-height:58px;box-sizing:border-box;margin:10px 0!important;padding:14px 16px;border:1px solid #d6a83a;border-radius:12px;background:#fff1c0;color:#67450b;font-family:inherit;font-size:16px;line-height:1.3;font-weight:800;text-align:center;cursor:pointer}
+.ws-pdf-required-note[hidden]{display:none!important}
+.ws-pdf-required-note:focus-visible{outline:3px solid #2575bb;outline-offset:3px}
+html body[data-page] #sheetPreviewDialog #sendPDF:disabled{opacity:.46!important;cursor:not-allowed!important;filter:grayscale(.25)}
+.ws-pdf-render-state{text-align:center;margin:26px 10px;padding:18px;color:#29394b;background:#fff;border-radius:10px;font-size:15px;line-height:1.5}
+@media(max-width:600px){.pdf-file-preview .pdf-frame-wrap{height:57dvh;min-height:260px}}
+
+/* Keep the optional photo booklet separate and understandable at PDF sharing. */
+html body[data-page] #workPhotoExportOption[hidden]{display:none!important}
+.ws-photo-export-option{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:9px 0 12px;padding:10px 12px;border:1px solid #cbd9e8;border-radius:12px;background:#edf4fc;color:#243c57;font-size:13px}
+.ws-photo-export-option label{display:flex;align-items:center;gap:7px;flex:1 1 210px;line-height:1.4;cursor:pointer}
+.ws-photo-export-option input{width:18px;height:18px;min-height:18px!important;flex:none;accent-color:#2464ad}
+.ws-photo-export-option button{flex:0 1 auto;min-height:39px!important;padding:8px 12px!important;font-size:12px!important}
+@media(max-width:600px){.ws-photo-export-option button{width:100%;flex:1 1 100%}.pdf-file-preview{overflow-y:auto!important;max-height:94dvh}}
+/* Old School PDF footer: optional photos and one completion-gated share action. */
+html body[data-page] #sheetPreviewDialog #workPhotoExportOption:not([hidden]){
+ display:flex!important;align-items:center!important;justify-content:stretch!important;
+ box-sizing:border-box!important;width:100%!important;min-height:49px!important;
+ margin:8px 0 10px!important;padding:10px 12px!important;
+ border:1px solid #cad5e3!important;border-radius:13px!important;
+ background:#edf3f9!important;
+}
+html body[data-page] #sheetPreviewDialog #workPhotoExportOption label{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:flex-start!important;
+ flex:1 1 auto!important;width:100%!important;min-width:0!important;
+ gap:9px!important;margin:0!important;padding:0!important;
+ cursor:pointer!important;color:#344355!important;line-height:1.3!important;
+}
+html body[data-page] #sheetPreviewDialog #includeWorkPhotos{
+ appearance:auto!important;-webkit-appearance:checkbox!important;
+ display:block!important;position:static!important;flex:0 0 21px!important;
+ box-sizing:border-box!important;width:21px!important;min-width:21px!important;max-width:21px!important;
+ height:21px!important;min-height:21px!important;max-height:21px!important;
+ margin:0!important;padding:0!important;border-radius:5px!important;
+ accent-color:#365cc5!important;box-shadow:none!important;
+}
+html body[data-page] #sheetPreviewDialog .ws-pdf-include-text{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;
+ font-size:14px!important;font-weight:700!important;white-space:normal!important;
+}
+html body[data-page] #sheetPreviewDialog .ws-pdf-photo-count{
+ flex:0 0 auto!important;display:inline-flex!important;gap:3px!important;
+ align-items:center!important;white-space:nowrap!important;padding:5px 9px!important;
+ border-radius:999px!important;background:#dce8f8!important;color:#315b8e!important;
+ font-size:12px!important;font-weight:750!important;
+}
+html body[data-page] #sheetPreviewDialog .ws-pdf-action-grid{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ gap:9px!important;margin:10px 0 2px!important;align-items:stretch!important;
+}
+html body[data-page] #sheetPreviewDialog .ws-pdf-action-grid .button{
+ box-sizing:border-box!important;grid-column:auto!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ width:100%!important;min-width:0!important;min-height:51px!important;
+ margin:0!important;padding:9px 7px!important;border-radius:12px!important;
+ font-size:clamp(12px,3.4vw,15px)!important;font-weight:750!important;line-height:1.25!important;
+}
+html body[data-page] #sheetPreviewDialog .ws-pdf-action-grid #sendPDF{
+ order:1;grid-column:1/-1!important;min-height:58px!important;font-size:17px!important;
+}
+html body[data-page] #sheetPreviewDialog .ws-pdf-action-grid #editSheetPreview{
+ order:2;grid-column:1/-1!important;
+}
+@media(max-width:360px){html body[data-page] #sheetPreviewDialog .ws-pdf-action-grid .button{font-size:12px!important;padding:9px 4px!important}}
+html[data-theme=dark] body[data-page] #sheetPreviewDialog #workPhotoExportOption:not([hidden]){background:#25303d!important;border-color:#445164!important}
+html[data-theme=dark] body[data-page] #sheetPreviewDialog #workPhotoExportOption label{color:#edf2f7!important}
+html[data-theme=dark] body[data-page] #sheetPreviewDialog .ws-pdf-photo-count{background:#364760!important;color:#c8dfff!important}
+.ws-pdf-photo-tag{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin:4px 0 0;padding:2px 5px;border:1px solid #b7cde4;border-radius:5px;background:#edf6ff;color:#245d92;font-size:10px;font-weight:700}
+html body[data-page=details] .basics .week-choice-row select#week{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:48px!important;min-height:48px!important;box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;background-image:none!important;padding:9px!important;font-size:12px!important;font-family:inherit!important;font-weight:600!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;cursor:pointer!important}
+
+/* Muted light-grey close buttons in the DARK headers of work and site pickers. */
+html body[data-page] #wsFieldPicker.ws-work-composer-dialog .ws-picker-head button,
+html body[data-page] #wsLinkedLocationPicker.ws-work-composer-dialog .ws-picker-head button{background:#a0aab4!important;border:1px solid #aeb7c1!important;color:#26323f!important;box-shadow:none!important}
+
+/* Empty Smart Bar: soft blue +. While searching: blue Enter arrow. */
+#wsLinkedLocationPicker .ws-picker-composer .ws-composer-send.is-add{background:#d9e8fa!important;color:#235eaa!important;border:1px solid #b7cde8!important;box-shadow:0 1px 4px #15345c14!important;font-weight:550!important;font-size:29px!important}
+#wsLinkedLocationPicker .ws-picker-composer.is-adding .ws-composer-send{background:#62788d!important;color:#fff!important;border:0!important;box-shadow:none!important}
+@media(max-width:600px){
+ html body[data-page=details] .basics{padding:16px!important}
+ html body[data-page=details] .basics .mobile-detail-actions{margin-top:10px!important}
+ html body[data-page=photos] .work-card{padding:16px!important}
+ html body[data-page=photos] .work-card #photoContinue{margin-top:12px!important}
+ html body[data-page=photos] .upload-box{padding:14px 10px!important}
+ html body[data-page=photos] .photo-explainer{margin-bottom:10px!important}
+ html body[data-page=photos] .photo-explainer-image{min-height:120px!important}
+ html body[data-page=week][data-sheet-view=new] .draft-card{padding:14px!important}
+ html body[data-page=week][data-sheet-view=new] .main-day-card{margin-bottom:6px!important}
+ html body[data-page=week][data-sheet-view=new] .preview-day-heading{padding:10px!important;min-height:44px!important}
+ html body[data-page=week][data-sheet-view=new] .timesheet-signoff{margin-top:10px!important}
+ html body[data-page=week][data-sheet-view=new] .export-actions{margin-top:10px!important}
+}
+html body[data-page] #wsFieldPicker .ws-picker-head{position:sticky;top:-18px;z-index:5;box-sizing:border-box;margin:-18px -18px 14px;padding:14px 18px;background:#303840;color:#fff;border-bottom:2px solid #626e79;box-shadow:0 3px 9px #0002;font-size:19px;line-height:1.35}
+#wsFieldPicker .ws-picker-head strong{font-weight:750;letter-spacing:.1px}
+#wsFieldPicker .ws-picker-head button{flex:0 0 44px;width:44px;height:44px;padding:0;background:#ffffff1c;color:#fff;border:1px solid #ffffff60;border-radius:50%;font-size:23px}
+/* Work picker v53: keep the original legible dark heading without the old
+   negative margins (those previously clipped the day and enlarged the X). */
+html body[data-page] #wsFieldPicker.ws-work-composer-dialog .ws-picker-head{position:relative;top:auto;z-index:5;min-height:59px;margin:0;padding:9px 16px 9px 18px;background:#303840;color:#fff;border-bottom:1px solid #626e79;border-radius:0;box-shadow:0 3px 9px #0002;font-size:17px}
+html body[data-page] #wsFieldPicker.ws-work-composer-dialog .ws-picker-head strong{color:#fff;font-size:17px;line-height:1.3;font-weight:750}
+html body[data-page] #wsFieldPicker.ws-work-composer-dialog .ws-picker-head button{flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:0;background:#ffffff1b;color:#fff;border:1px solid #ffffff55;border-radius:50%;font-size:20px;box-shadow:none}
+html body[data-page] #wsFieldPicker.ws-work-composer-dialog .ws-picker-head button:focus:not(:focus-visible){outline:none;box-shadow:none}
+.step-guide-views{margin:16px 0 20px;padding-top:16px;border-top:1px solid #89939c55}
+.step-guide-views>p{margin:0 0 10px;font-size:14px;font-weight:700}
+.step-guide-view-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step-guide-view-buttons button[aria-pressed=true]{outline:2px solid #61778b;outline-offset:2px}
+
+/* Empty photo controls must not reserve space for analysis or previews. */
+html body[data-page=photos] #photoPreviews:empty{display:none!important;margin:0!important;padding:0!important}
+html body[data-page=photos] .analyse-actions:has(#analyse[hidden]){display:none!important;margin:0!important;padding:0!important}
+html body[data-page=photos] #analysisStatus:empty{display:none!important;margin:0!important;padding:0!important}
+
+.ws-picker-work-actions{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.ws-picker-work-actions button{padding:10px 12px;min-height:44px;border:1px solid #89939c55;border-radius:9px;background:#eef1f4;color:#27323c;font:700 13px/1.3 inherit;cursor:pointer}
+.ws-picker-work-actions button:first-child{background:#303840;color:#fff}
+.ws-picker-work-actions button:last-child{color:#a32f34}
+.ws-picker-current-work{white-space:pre-wrap;font-size:15px;line-height:1.5;padding:12px;border:1px solid #b7c0c9;border-radius:10px;background:#eef1f4;color:#26333e;margin:8px 0 14px}
+.ws-field-picker .ws-picker-continue{font-weight:750;background:#303840;border-color:#303840;color:#fff}
+.ws-picker-continue-detail{display:block;margin-top:5px;font-size:12px;font-weight:400;line-height:1.4;opacity:.8;white-space:normal}
+.ws-picker-related-heading{margin-top:14px!important;margin-bottom:6px!important;font-weight:750;color:#303840}
+.ws-picker-related-list{display:grid;gap:7px;margin-bottom:14px}
+.ws-picker-related-list .ws-picker-option{margin:0;background:#edf2f5;border-color:#c8d2dc;color:#243646}
+.ws-picker-related-list[hidden]{display:none!important}
+
+.ws-work-action-question{font-size:18px;font-weight:750;line-height:1.4;margin:16px 0 10px}
+.ws-picker-action-menu{display:grid;grid-template-columns:1fr;gap:10px}
+.ws-picker-action-menu button{width:100%;font-family:inherit;font-size:15px;font-weight:700;text-align:center;min-height:48px}
+
+/* WorkSnap tagline below the header name. */
+html body[data-page] header .brand.snapvegraft-brand .snap-brand-tagline{display:flex;justify-content:space-between;gap:5px;width:100%;box-sizing:border-box;margin-top:4px;font-size:12px;font-weight:500;line-height:1.2;letter-spacing:.15px;color:var(--nav-muted);white-space:nowrap}
+
+/* The photo/AI page has been replaced by inline photos on the timesheet. */
+html body[data-page] .bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body[data-page=photos] .work-card{display:none!important}
+html body[data-page=details] .mobile-detail-actions{display:block!important}
+html body[data-page=details] #detailsContinue{display:block!important;width:100%!important;min-height:52px!important}
+html body[data-page=details] #detailsBack,html body[data-page=details] .action-choice-separator{display:none!important}
+html body[data-page=details] .details-intro{display:flex;flex-direction:column;justify-content:flex-end;min-height:180px;margin-bottom:18px!important;padding:25px!important}
+html body[data-page=details] .details-intro:after,html body[data-page=details] .details-intro .intro-portrait{display:none!important}
+html body[data-page=details] .details-intro p{position:relative;z-index:2;margin:7px 0 0!important;max-width:350px;color:#eff4f8!important;font-size:13px!important;line-height:1.5!important}
+@media(max-width:600px){html body[data-page=details] .details-intro{min-height:155px!important;padding:20px!important}}
+
+/* Update 57: one compact week row and a single timesheet action. */
+html body[data-page=details] .basics .week-choice-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:end!important;width:100%!important}
+html body[data-page=details] .basics .week-choice-row>.week-picker-cell,html body[data-page=details] .basics .week-choice-row>label{min-width:0!important;width:100%!important;max-width:100%!important;overflow:hidden!important}
+html body[data-page=details] .basics .week-choice-row label{font-size:12px!important;white-space:nowrap!important;min-width:0!important}
+html body[data-page=details] .basics .week-choice-row #chooseMonday,html body[data-page=details] .basics .week-choice-row #hoursTemplate{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:48px!important;min-height:48px!important;box-sizing:border-box!important;font-size:12px!important;padding:9px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body[data-page=details] .basics .week-choice-row #chooseMonday #chosenMonday{display:block!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body[data-page=details] .basics .mobile-detail-actions #detailsBack{display:none!important}
+html body[data-page=details] .basics .mobile-detail-actions{display:block!important;grid-template-columns:1fr!important}
+html body[data-page=details] .basics .mobile-detail-actions #detailsContinue{display:flex!important;width:100%!important;align-items:center;justify-content:center}
+html body[data-page] #wsFieldPicker.ws-work-composer-dialog .ws-picker-composer input.ws-composer-input{min-height:40px!important;height:40px!important;max-height:40px!important;padding:8px 4px!important;border:0!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;font-size:16px!important;outline:none!important}
+@media(max-width:360px){html body[data-page=details] .basics .week-choice-row{gap:8px!important}html body[data-page=details] .basics .week-choice-row label{font-size:11px!important}html body[data-page=details] .basics .week-choice-row #chooseMonday,html body[data-page=details] .basics .week-choice-row #hoursTemplate{font-size:11px!important;padding:7px!important}}
+
+/* Update 58: slightly more room for the Start action above Safari's toolbar. */
+html body[data-page=details] .details-intro p{display:none!important}
+@media(max-width:600px){
+ html body[data-page=details] .page-heading{margin-bottom:14px!important}
+ html body[data-page=details] .details-intro{min-height:138px!important;margin-bottom:14px!important;padding:18px 20px!important}
+ html body[data-page=details] .basics .grid.three{gap:16px!important}
+}
+
+/* The former custom date button must stay hidden even after older CSS rules. */
+html body[data-page=details] .basics .week-choice-row #chooseMonday{display:none!important}
+
+/* Old School V3: prominent, tidy header; deliberately quiet secondary line. */
+html body[data-page] header .brand.snapvegraft-brand .snap-brand-title{
+  display:block!important;
+  font-size:clamp(22px,5.4vw,29px)!important;
+  line-height:1.04!important;
+  letter-spacing:-.75px!important;
+  font-weight:900!important;
+}
+html body[data-page] header .brand.snapvegraft-brand .snap-brand-tagline{
+  display:flex!important;
+  justify-content:flex-start!important;
+  gap:.34em!important;
+  width:auto!important;
+  margin-top:5px!important;
+  font-size:10px!important;
+  line-height:1.15!important;
+  font-weight:550!important;
+  letter-spacing:.04em!important;
+  opacity:.76;
+  animation:oldschool-subtitle-arrive .7s ease .5s both;
+}
+@keyframes oldschool-subtitle-arrive{from{opacity:0;filter:blur(3px)}to{opacity:.76;filter:blur(0)}}
+
+/* One memorable centrepiece, with the photo kept behind the words. */
+html body[data-page=details] .details-intro{
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center;
+}
+html body[data-page=details] .details-intro .oldschool-hero-title{
+  position:relative;
+  z-index:1;
+  display:block;
+  width:100%;
+  margin:0!important;
+  text-shadow:0 2px 16px #060b13c7;
+}
+html body[data-page=details] .details-intro .oldschool-hero-spv{
+  display:block;
+  color:#fff!important;
+  font-size:clamp(53px,9vw,84px);
+  font-weight:950;
+  line-height:.94;
+  letter-spacing:-.065em;
+}
+html body[data-page=details] .details-intro .oldschool-hero-tagline{
+  display:block;
+  color:#fff!important;
+  font-size:clamp(17px,2.5vw,23px);
+  font-weight:750;
+  line-height:1.2;
+  letter-spacing:.015em;
+  margin-top:12px;
+  white-space:nowrap;
+}
+@media(max-width:1023px){
+  html body[data-page=details] .details-intro{
+    min-height:168px!important;
+    padding:20px!important;
+  }
+}
+@media(max-width:600px){
+  html body[data-page=details] .details-intro .oldschool-hero-spv{font-size:clamp(51px,14vw,67px)}
+  html body[data-page=details] .details-intro .oldschool-hero-tagline{font-size:clamp(16px,4.3vw,19px);margin-top:9px}
+}
+@media(max-width:360px){
+  html body[data-page] header .brand.snapvegraft-brand .snap-brand-title{font-size:20px!important}
+  html body[data-page] header .brand.snapvegraft-brand .snap-brand-tagline{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body[data-page] header .brand.snapvegraft-brand .snap-brand-tagline{animation:none;opacity:.76;filter:none}
+}
+
+/* Old School Time… sheet: bold first line, subtle cheeky second line. */
+html body[data-page] header .brand.snapvegraft-brand .snap-brand-title{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:1px!important;
+ line-height:1.03!important;letter-spacing:0!important;
+}
+html body[data-page] header .brand.snapvegraft-brand .snap-brand-main{
+ display:block!important;font-size:clamp(20px,5.25vw,27px)!important;
+ font-weight:900!important;letter-spacing:-.65px!important;color:var(--nav-ink)!important;
+}
+html body[data-page] header .brand.snapvegraft-brand .snap-brand-the{
+ display:block!important;font-size:clamp(14px,3.65vw,17px)!important;
+ font-weight:750!important;letter-spacing:.02em!important;color:#3166a7!important;
+}
+html body[data-page=details] .details-intro{
+ background:linear-gradient(90deg,#0c1824bd,#1523329c 55%,#1a2b388c),url('assets/old-school-mobile-hero-v6.webp') center 54%/cover!important;
+}
+html body[data-page=details] .details-intro .oldschool-hero-spv{
+ font-size:clamp(50px,11vw,78px)!important;letter-spacing:.025em!important;
+}
+@media(max-width:1023px){
+ html body[data-page=details] .details-intro{
+  background:linear-gradient(90deg,#0c1824c7,#152332a8 55%,#1a2b3896),url('assets/old-school-mobile-hero-v6.webp') center 53%/cover!important;
+ }
+}
+@media(max-width:600px){
+ html body[data-page=details] .details-intro .oldschool-hero-spv{font-size:clamp(48px,12.5vw,62px)!important}
+}
+
+/* Keep the mobile hero stable as browser chrome expands and collapses. */
+@media(max-width:600px){
+ html body[data-page=details] .details-intro{flex-shrink:0;min-height:138px!important;padding:16px 20px!important;margin-bottom:12px!important}
+ html body[data-page=details] .page-heading{margin-bottom:11px!important}
+ html body[data-page=details] .basics .mobile-detail-actions{margin-top:18px!important}
+}
+
+.page-heading{position:relative}
+.ws-visible-version{position:static;display:flex;align-items:center;justify-content:center;min-height:31px;max-width:max-content;margin:9px auto 0;padding:6px 15px;box-sizing:border-box;border:1px solid #ced8e5;border-radius:999px;background:#e8eff7;color:#35649a;font-family:inherit;font-size:12px;line-height:1;font-weight:800;letter-spacing:.02em;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.ws-visible-version:focus-visible{outline:3px solid #3e72c8;outline-offset:3px}
+html[data-theme=dark] .ws-visible-version{background:#30455c;color:#b6d6f6;border-color:#526579}
+.ws-version-dialog{width:min(390px,calc(100vw - 32px));max-width:none;box-sizing:border-box;border:1px solid #a6b6c9;border-radius:22px;padding:0;background:#f5f8fc;color:#233146;box-shadow:0 22px 65px #0d1d32a3}
+.ws-version-dialog::backdrop{background:#101d30a3;backdrop-filter:blur(3px)}
+.ws-version-dialog-inner{padding:25px 24px 23px;text-align:center}
+.ws-version-dialog-kicker{display:block;color:#45699c;font-size:11px;font-weight:850;letter-spacing:.13em}
+.ws-version-dialog h2{font-size:30px;line-height:1.1;letter-spacing:-.04em;margin:13px 0 15px;color:#233146}
+.ws-version-dialog p{font-size:17px;line-height:1.6;margin:0 0 23px;color:#39495f}
+.ws-version-dialog-close{display:block;width:100%;min-height:49px;padding:11px 16px;border:0;border-radius:13px;background:#344e6b;color:#fff;font-family:inherit;font-size:16px;font-weight:800;line-height:1.3;cursor:pointer}
+html[data-theme=dark] .ws-version-dialog{background:#242f3c;color:#e9f2ff;border-color:#50657e}
+html[data-theme=dark] .ws-version-dialog h2{color:#f1f7ff}
+html[data-theme=dark] .ws-version-dialog p{color:#d5e2f0}
+html[data-theme=dark] .ws-version-dialog-kicker{color:#a8ccfb}
+.step-help-dialog #stepHelpText.ws-guide-steps{margin:14px 0 18px}
+.ws-guide-step{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:11px;margin:9px 0;padding:12px 11px;border:1px solid #d6dfe7;border-radius:13px;background:#fff;color:#283747}
+.ws-guide-number{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:#426eaa;color:#fff;font-size:18px;font-weight:850;line-height:1}
+.ws-guide-step strong{display:block;margin:0 0 3px;font-size:16px;line-height:1.25;font-weight:850}
+.ws-guide-copy{display:block;font-size:14px;line-height:1.5;color:#46586b}
+.ws-guide-copy b{font-weight:800;color:#2c4d72}
+html[data-theme=dark] .ws-guide-step{background:#2d3743;border-color:#506071;color:#f0f5fa}
+html[data-theme=dark] .ws-guide-copy{color:#d3e0ed}
+html[data-theme=dark] .ws-guide-copy b{color:#c2dcff}
+
+/* TEST v08: visible Start instructions, with the same width as Open timesheet. */
+html body[data-page=details] .basics .mobile-detail-actions .ws-start-help{display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-height:51px!important;margin-top:10px!important;font-size:15px!important;font-weight:800!important;letter-spacing:.01em!important;border:1px solid var(--nav-line)!important;background:var(--nav-bg)!important;color:var(--nav-ink)!important}
+
+/* Tools: two balanced shortcuts per row. */
+html body[data-page=tools] #toolsGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body[data-page=tools] #toolsGrid>:is(a,button){
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ min-height:52px!important;box-sizing:border-box!important;text-decoration:none;
+ font-size:16px!important;font-weight:700!important;
+}
+
+/* One clearly labelled mode switch, the same height as every Tools button. */
+html body[data-page=tools] #toolsGrid #refreshApp.ws-mode-online{
+ background:#e3f2e9!important;color:#22613f!important;border-color:#74ad8e!important;
+}
+html body[data-page=tools] #toolsGrid #refreshApp.ws-mode-offline{
+ background:#fff1cd!important;color:#725014!important;border-color:#d1a552!important;
+}
+html[data-theme=dark] body[data-page=tools] #toolsGrid #refreshApp.ws-mode-online{
+ background:#234837!important;color:#bdebd0!important;border-color:#497e60!important;
+}
+html[data-theme=dark] body[data-page=tools] #toolsGrid #refreshApp.ws-mode-offline{
+ background:#53401f!important;color:#ffe7ae!important;border-color:#a17a3a!important;
+}
+
+/* Clear draft uses the same soft filled treatment, in red for a destructive action. */
+html body[data-page=tools] #toolsGrid #clearDraft{
+ background:#fce8e9!important;color:#a13d45!important;border-color:#d8a2a7!important;
+}
+html[data-theme=dark] body[data-page=tools] #toolsGrid #clearDraft{
+ background:#573339!important;color:#ffc8ce!important;border-color:#a36d74!important;
+}
+
+
+
+
+.ws-more-apps{display:flex;align-items:center;justify-content:center;min-height:52px;text-decoration:none}
+.ws-tools-dialog,.ws-photo-gallery-dialog:has(.ws-tools-photo-filters){
+ background:var(--nav-card,#fff);color:var(--nav-ink);border-color:var(--nav-line);
+}
+.ws-tools-week{margin:0 0 8px;color:var(--nav-muted);font-size:14px}
+.ws-tools-photo-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.ws-tools-photo-filters .ws-tools-week{grid-column:1/-1}
+.ws-tools-photo-filters select,.ws-tools-dialog input{display:block;width:100%;min-height:44px}
+.ws-pay-summary{display:grid;grid-template-columns:1fr auto;gap:11px;margin:18px 0 0}
+.ws-pay-summary dd{margin:0;text-align:right;font-weight:700}
+.ws-pay-summary :nth-last-child(-n+2){border-top:1px solid var(--nav-line);padding-top:12px;font-weight:800}
+.ws-photo-gallery-item .ws-tools-save-photo{background:#e8eef4;color:#263f57}
+
+@media(max-width:600px){
+ html body[data-page=tools] .tools-page{padding-block:16px!important}
+ html body[data-page=tools] .tools-page #toolsGrid{gap:8px!important;grid-auto-rows:minmax(48px,auto)}
+ html body[data-page=tools] .tools-page #toolsGrid>:is(a,button){min-height:48px!important}
+ html body[data-page=tools] .tools-help{gap:8px}
+}
+
+.ws-tools-dialog .ws-site-address{display:grid;gap:10px;margin-top:12px}
+.ws-tools-dialog select{display:block;width:100%;min-height:44px}
+.ws-site-directions-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ws-site-directions-actions .button{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.ws-site-directions-actions [hidden]{display:none!important}
+
+/* U68: approved hero artwork; baked-in lettering, preserve layout and controls. */
+html body[data-page=details] .details-intro{background: url("assets/spv-hero-u68.webp") center center / cover no-repeat!important;}
+html body[data-page=details] .details-intro .oldschool-hero-title{visibility:hidden!important;}
+
+html body[data-page=details] .basics .week-choice-row {
+  display: flex !important;
+  align-items: flex-end !important;
+}
+html body[data-page=details] .basics .week-choice-row > .week-picker-cell {
+  flex: 1 1 0;
+}
+html body[data-page=details] .basics .week-choice-row > .ws-copy-previous-sites {
+  flex: none;
+  height: 48px;
+  padding-inline: .75rem;
+  white-space: nowrap;
+}
+.ws-copy-previous-sites[hidden],
+.ws-sent-week button[hidden] { display: none; }
+.ws-recent-week-row { display: grid; gap: .25rem; }
+.ws-sent-week { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 0 .2rem .45rem; }
+.ws-sent-week button { width: auto; min-height: 44px; padding: .35rem .65rem; }
