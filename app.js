@@ -183,7 +183,6 @@ function save(){
  }
  const archived=archiveCurrentWeek();
  refreshCopySites();
- if(typeof refreshBackupReminders==='function')refreshBackupReminders();
  $('saveState').textContent=archived
   ?'Draft saved on this device. Work photos are stored separately on this device.'
   :'Draft saved, but Recent weeks could not update. Device storage may be full; save your PDF.';
@@ -1080,27 +1079,131 @@ function appendWorkPhotoBadge(wrap,index,period,showAddButton=false){
  }
  wrap.append(badge);return badge;
 }
-function openPayEstimate(){
- const dialog=node('dialog',undefined,'ws-photo-gallery-dialog ws-tools-dialog');
- dialog.setAttribute('aria-label','Pay estimate');
+function openPayAndIncome(initialTab='week'){
+ const dialog=node('dialog',undefined,'ws-photo-gallery-dialog ws-tools-dialog ws-pay-income-dialog');
+ dialog.setAttribute('aria-label','Pay & monthly income');
  const head=node('div',undefined,'ws-photo-gallery-head');
  const close=node('button','×','ws-photo-gallery-close');
- close.type='button';close.setAttribute('aria-label','Close pay estimate');close.onclick=()=>dialog.close();
- head.append(node('h3','Pay estimate'),close);
- const totals=draft.days.reduce((sum,entry,index)=>{
+ close.type='button';close.setAttribute('aria-label','Close pay and monthly income');close.onclick=()=>dialog.close();
+ head.append(node('h3','Pay & monthly income'),close);
+
+ const tabs=node('div',undefined,'ws-tools-tabs');
+ tabs.setAttribute('role','tablist');
+ tabs.setAttribute('aria-label','Choose pay view');
+ const weekTab=node('button','This week','ws-tools-tab');weekTab.type='button';weekTab.setAttribute('role','tab');
+ const monthTab=node('button','Monthly income','ws-tools-tab');monthTab.type='button';monthTab.setAttribute('role','tab');
+ tabs.append(weekTab,monthTab);
+
+ let sharedRate='';
+
+ // --- Weekly pay estimate panel ---
+ const weekPanel=node('section',undefined,'ws-tools-tabpanel');
+ weekPanel.setAttribute('role','tabpanel');
+ const weekTotals=draft.days.reduce((sum,entry,index)=>{
   if(isWorked(index)){
    sum.hours+=Number(entry.hours)||0;
    sum.lodge+=Number(entry.lodge)||0;
   }
   return sum;
  },{hours:0,lodge:0});
- const {label,rate}=payRateInput('e.g. 25');
- const {fields,update}=paySummary(rate);
- rate.oninput=()=>update(totals);
- update(totals);
- const week=new Date(draft.week+'T12:00:00').toLocaleDateString('en-GB');
- dialog.append(head,node('p','Week commencing '+week,'ws-tools-week'),label,fields,
-  node('p','Assumes Lodge is paid to you and included in the CIS deduction. CIS is an advance towards your tax bill.','ws-photo-gallery-note'));
+ const {label:weekRateLabel,rate:weekRate}=payRateInput('e.g. 25');
+ const {fields:weekFields,update:updateWeek}=paySummary(weekRate);
+ weekRate.oninput=()=>{sharedRate=weekRate.value;monthRate.value=sharedRate;updateWeek(weekTotals);updateMonth(monthTotals);};
+ updateWeek(weekTotals);
+ const weekDate=new Date(draft.week+'T12:00:00').toLocaleDateString('en-GB');
+ weekPanel.append(
+  node('p','Week commencing '+weekDate,'ws-tools-week'),
+  weekRateLabel,weekFields,
+  node('p','Assumes Lodge is paid to you and included in the CIS deduction. CIS is an advance towards your tax bill.','ws-photo-gallery-note')
+ );
+
+ // --- Monthly income / invoice panel ---
+ const monthPanel=node('section',undefined,'ws-tools-tabpanel');
+ monthPanel.setAttribute('role','tabpanel');
+ const days=monthlyInvoiceDays();
+ const now=new Date();
+ const currentMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const months=[...new Set([currentMonth,...days.map(day=>day.date.slice(0,7))])].sort().reverse();
+ const monthLabel=node('label','Month'),month=node('select');
+ const monthFormat=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+ for(const value of months){
+  const option=node('option',monthFormat.format(new Date(value+'-01T12:00:00Z')));
+  option.value=value;month.append(option);
+ }
+ month.value=days.some(day=>day.date.startsWith(currentMonth))?currentMonth:(days.at(-1)?.date.slice(0,7)||currentMonth);
+ monthLabel.append(month);
+ const workerLabel=node('label','Worker'),worker=node('select');
+ workerLabel.append(worker);
+ const {label:monthRateLabel,rate:monthRate}=payRateInput('e.g. 22');
+ const {fields:monthFields,update:updateMonth}=paySummary(monthRate);
+ const summary=node('p',undefined,'ws-tools-week');
+ summary.setAttribute('role','status');
+ const sites=node('ul',undefined,'ws-monthly-sites');
+ const deduction=node('p','Estimate uses the same 20% CIS deduction on work pay and Lodge as weekly Pay estimate.','ws-photo-gallery-note');
+ let monthDays=[],monthTotals={hours:0,lodge:0};
+ const renderMonth=()=>{
+  const selected=monthDays.filter(day=>day.employee===worker.value);
+  const periods=[];
+  monthTotals={hours:0,lodge:0};
+  let missingHours=0;
+  for(const day of selected){
+   const key=sitePairKey(day.site);
+   const last=periods.at(-1);
+   if(last?.key===key)last.end=day.date;
+   else periods.push({key,start:day.date,end:day.date,site:day.site});
+   if(day.hours===''){missingHours++;continue;}
+   monthTotals.hours+=Number(day.hours);
+   monthTotals.lodge+=day.lodge;
+  }
+  sites.replaceChildren();
+  for(const {start,end,site} of periods){
+   const dates=weekCommencingLabel(start)+(start===end?'':' – '+weekCommencingLabel(end));
+   const name=[site.site,site.town,site.job&&'Job '+site.job].filter(Boolean).join(' · ');
+   sites.append(node('li',dates+' · '+(name||'Site not entered')));
+  }
+  sites.hidden=!selected.length;
+  monthRateLabel.hidden=monthFields.hidden=deduction.hidden=!selected.length||selected.length===missingHours;
+  summary.textContent=selected.length
+   ?selected.length+' recorded '+(selected.length===1?'day':'days')+
+     (missingHours?' · '+missingHours+' without hours, excluded from totals.':'')
+   :'No recorded workdays saved for this month.';
+  updateMonth(monthTotals);
+ };
+ const selectMonth=()=>{
+  const previous=worker.value;
+  monthDays=days.filter(day=>day.date.startsWith(month.value));
+  const names=[...new Set(monthDays.map(day=>day.employee))];
+  worker.replaceChildren();
+  for(const name of names){
+   const option=node('option',name||'Unnamed worker');option.value=name;worker.append(option);
+  }
+  if(names.includes(previous))worker.value=previous;
+  workerLabel.hidden=names.length===0;
+  renderMonth();
+ };
+ month.onchange=selectMonth;
+ worker.onchange=renderMonth;
+ monthRate.oninput=()=>{sharedRate=monthRate.value;weekRate.value=sharedRate;updateMonth(monthTotals);updateWeek(weekTotals);};
+ monthPanel.append(
+  node('p','Experimental draft from timesheets saved on this device.','ws-tools-week'),
+  monthLabel,workerLabel,summary,sites,monthRateLabel,monthFields,deduction
+ );
+ selectMonth();
+
+ const setActiveTab=tab=>{
+  const isWeek=tab==='week';
+  weekTab.setAttribute('aria-selected',String(isWeek));
+  weekTab.classList.toggle('is-active',isWeek);
+  monthTab.setAttribute('aria-selected',String(!isWeek));
+  monthTab.classList.toggle('is-active',!isWeek);
+  weekPanel.hidden=!isWeek;
+  monthPanel.hidden=isWeek;
+ };
+ weekTab.onclick=()=>setActiveTab('week');
+ monthTab.onclick=()=>setActiveTab('month');
+ setActiveTab(initialTab);
+
+ dialog.append(head,tabs,weekPanel,monthPanel);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  document.body.append(dialog);
  window.wsShowDialog(dialog);
@@ -1238,84 +1341,7 @@ function monthlyInvoiceDays(){
  }
  return days;
 }
-function openMonthlyInvoice(){
- const days=monthlyInvoiceDays();
- const now=new Date();
- const currentMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
- const months=[...new Set([currentMonth,...days.map(day=>day.date.slice(0,7))])].sort().reverse();
- const dialog=node('dialog',undefined,'ws-photo-gallery-dialog ws-tools-dialog');
- dialog.setAttribute('aria-label','Monthly invoice');
- const head=node('div',undefined,'ws-photo-gallery-head');
- const close=node('button','×','ws-photo-gallery-close');
- close.type='button';close.setAttribute('aria-label','Close monthly invoice');close.onclick=()=>dialog.close();
- head.append(node('h3','Monthly invoice'),close);
- const monthLabel=node('label','Month'),month=node('select');
- const monthFormat=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
- for(const value of months){
-  const option=node('option',monthFormat.format(new Date(value+'-01T12:00:00Z')));
-  option.value=value;month.append(option);
- }
- month.value=days.some(day=>day.date.startsWith(currentMonth))?currentMonth:(days.at(-1)?.date.slice(0,7)||currentMonth);
- monthLabel.append(month);
- const workerLabel=node('label','Worker'),worker=node('select');
- workerLabel.append(worker);
- const {label,rate}=payRateInput('e.g. 22');
- const {fields,update}=paySummary(rate);
- const summary=node('p',undefined,'ws-tools-week');
- summary.setAttribute('role','status');
- const sites=node('ul');
- const deduction=node('p','Estimate uses the same 20% CIS deduction on work pay and Lodge as weekly Pay estimate.','ws-photo-gallery-note');
- let monthDays=[],totals;
- const render=()=>{
-  const selected=monthDays.filter(day=>day.employee===worker.value);
-  const periods=[];
-  totals={hours:0,lodge:0};
-  let missingHours=0;
-  for(const day of selected){
-   const key=sitePairKey(day.site);
-   const last=periods.at(-1);
-   if(last?.key===key)last.end=day.date;
-   else periods.push({key,start:day.date,end:day.date,site:day.site});
-   if(day.hours===''){missingHours++;continue;}
-   totals.hours+=Number(day.hours);
-   totals.lodge+=day.lodge;
-  }
-  sites.replaceChildren();
-  for(const {start,end,site} of periods){
-   const dates=weekCommencingLabel(start)+(start===end?'':' – '+weekCommencingLabel(end));
-   const name=[site.site,site.town,site.job&&'Job '+site.job].filter(Boolean).join(' · ');
-   sites.append(node('li',dates+' · '+(name||'Site not entered')));
-  }
-  sites.hidden=!selected.length;
-  label.hidden=fields.hidden=deduction.hidden=!selected.length||selected.length===missingHours;
-  summary.textContent=selected.length
-   ?selected.length+' recorded '+(selected.length===1?'day':'days')+
-     (missingHours?' · '+missingHours+' without hours, excluded from totals.':'')
-   :'No recorded workdays saved for this month.';
-  update(totals);
- };
- const selectMonth=()=>{
-  const previous=worker.value;
-  monthDays=days.filter(day=>day.date.startsWith(month.value));
-  const names=[...new Set(monthDays.map(day=>day.employee))];
-  worker.replaceChildren();
-  for(const name of names){
-   const option=node('option',name||'Unnamed worker');option.value=name;worker.append(option);
-  }
-  if(names.includes(previous))worker.value=previous;
-  workerLabel.hidden=names.length===0;
-  render();
- };
- month.onchange=selectMonth;worker.onchange=render;rate.oninput=()=>update(totals);
- dialog.append(head,node('p','Experimental draft from timesheets saved on this device.','ws-tools-week'),
-  monthLabel,workerLabel,summary,sites,label,fields,deduction);
- selectMonth();
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});
- document.body.append(dialog);
- window.wsShowDialog(dialog);
-}
-$('toolsMonthlyInvoice').addEventListener('click',openMonthlyInvoice);
-$('toolsPayEstimate').addEventListener('click',openPayEstimate);
+$('toolsPayAndIncome').addEventListener('click',()=>openPayAndIncome('week'));
 $('toolsWorkPhotos').addEventListener('click',()=>openWorkPhotoGallery(0,'am',true));
 function captureFirstPageNotes(){const text=draft.days[0].notes.trim();if(text&&!draft.days[0].tasks.some(t=>sameTask(t.text,text))){draft.days[0].tasks.push({text:text.slice(0,350),period:'day'});draft.days[0].amManual=null;draft.days[0].pmManual=null;save();}}
 $('photoContinue').onclick=()=>{
@@ -1871,6 +1897,121 @@ function makeSheetQuickActions(index){
  actions.prepend(node('strong','Quick fill','ws-test-quick-title'));
  return actions;
 }
+function standardDailyLodgeAmount(){
+ const saved=readDefaultShift()?.lodge;
+ return saved&&/^\d{1,5}(\.\d{1,2})?$/.test(saved)&&Number(saved)>0?saved:'50';
+}
+function standardLodgeDayIndexes(){
+ const allSeven=draft.days.every((_,i)=>isWorked(i));
+ const nights=draft.days.map((_,i)=>i).filter(i=>{
+  if(!isWorked(i))return false;
+  return i<6?isWorked(i+1):allSeven;
+ });
+ return nights.length?nights:draft.days.map((_,i)=>i).filter(i=>isWorked(i));
+}
+function formatLodgeLabel(amount){
+ const n=Number(amount);
+ return '£'+(Number.isInteger(n)?String(n):n.toFixed(2));
+}
+function openQuickLodgeDialog(){
+ if(guardLockedWeek())return;
+ const existing=document.getElementById('quickLodgeDialog');
+ if(existing)existing.remove();
+ const defaultAmount=standardDailyLodgeAmount();
+ const dialog=node('dialog',undefined,'spv-options-dialog ws-quick-lodge-dialog');
+ dialog.id='quickLodgeDialog';
+ dialog.setAttribute('aria-label','Apply daily lodge');
+ const head=node('div',undefined,'recent-site-header');
+ const close=node('button','×');close.type='button';close.setAttribute('aria-label','Close lodge picker');close.onclick=()=>dialog.close();
+ head.append(node('h2','Apply daily lodge'),close);
+ const amountLabel=node('label','Daily lodge (£)','spv-options-label');
+ const amountInput=node('input');
+ amountInput.type='number';amountInput.min='0';amountInput.max='10000';amountInput.step='0.01';amountInput.inputMode='decimal';
+ amountInput.value=defaultAmount;
+ amountLabel.append(amountInput);
+ const presets=node('div',undefined,'ws-lodge-presets');
+ for(const preset of [...new Set([defaultAmount,'50','60'])]){
+  const btn=node('button',formatLodgeLabel(preset),'button secondary ws-lodge-preset-btn');
+  btn.type='button';
+  btn.onclick=()=>{amountInput.value=preset;syncPresets();};
+  btn.dataset.amount=preset;
+  presets.append(btn);
+ }
+ const syncPresets=()=>{
+  const val=amountInput.value.trim();
+  presets.querySelectorAll('button').forEach(b=>b.classList.toggle('is-active',b.dataset.amount===val));
+ };
+ amountInput.oninput=syncPresets;
+ syncPresets();
+
+ const dayList=node('div',undefined,'ws-lodge-day-list');
+ const checkboxes=DAYS.map((dayName,index)=>{
+  const worked=isWorked(index);
+  const label=node('label',undefined,'ws-lodge-day-item'+(worked?'':' is-off'));
+  const cb=node('input');cb.type='checkbox';cb.checked=worked;cb.value=String(index);
+  const info=node('span',dayName.slice(0,3)+' · '+dateLabel(index));
+  const current=node('small',draft.days[index].lodge?formatLodgeLabel(draft.days[index].lodge):'Off');
+  label.append(cb,info,current);
+  dayList.append(label);
+  return cb;
+ });
+ const actions=node('div',undefined,'ws-default-shift-actions');
+ const applyBtn=node('button','Apply to selected days','button primary full');applyBtn.type='button';
+ applyBtn.onclick=()=>{
+  const val=amountInput.value.trim();
+  if(!val||!/^\d{1,5}(\.\d{1,2})?$/.test(val))return toast('Enter a valid daily lodge amount.');
+  const chosen=checkboxes.filter(cb=>cb.checked).map(cb=>Number(cb.value));
+  if(!chosen.length)return toast('Tick at least one day first.');
+  chosen.forEach(i=>{draft.days[i].lodge=val;draft.days[i].lodgeAuto=false;});
+  save();renderEditor();renderDraft();dialog.close();
+  toast('Applied '+formatLodgeLabel(val)+' lodge to '+chosen.length+(chosen.length===1?' day.':' days.'));
+ };
+ const clearBtn=node('button','Clear lodge on selected days','button secondary full');clearBtn.type='button';
+ clearBtn.onclick=()=>{
+  const chosen=checkboxes.filter(cb=>cb.checked).map(cb=>Number(cb.value));
+  if(!chosen.length)return toast('Tick at least one day first.');
+  chosen.forEach(i=>{draft.days[i].lodge='';draft.days[i].lodgeAuto=false;});
+  save();renderEditor();renderDraft();dialog.close();
+  toast('Cleared lodge on '+chosen.length+(chosen.length===1?' day.':' days.'));
+ };
+ actions.append(applyBtn,clearBtn);
+ dialog.append(head,node('p','Select the days to update with your daily lodge amount.','small'),amountLabel,presets,dayList,actions);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.append(dialog);
+ window.wsShowDialog(dialog);
+}
+function createQuickLodgeBar(){
+ if(isWeekLocked(draft.week))return null;
+ const workedIndexes=draft.days.map((_,i)=>i).filter(i=>isWorked(i));
+ if(!workedIndexes.length)return null;
+ const amount=standardDailyLodgeAmount();
+ const labelAmount=formatLodgeLabel(amount);
+ const targetIndexes=standardLodgeDayIndexes();
+ const allApplied=targetIndexes.length>0&&targetIndexes.every(i=>Number(draft.days[i].lodge)>0);
+ const bar=node('div',undefined,'ws-quick-lodge-bar');
+ const toggle=node('button',allApplied?labelAmount+' lodge: On':'Apply '+labelAmount+' lodge','ws-quick-lodge-toggle'+(allApplied?' is-active':''));
+ toggle.type='button';
+ toggle.setAttribute('aria-pressed',String(allApplied));
+ toggle.title=allApplied?'Clear daily lodge from worked days':'Apply '+labelAmount+' daily lodge to standard worked nights';
+ toggle.onclick=()=>{
+  if(guardLockedWeek())return;
+  if(allApplied){
+   workedIndexes.forEach(i=>{draft.days[i].lodge='';draft.days[i].lodgeAuto=false;});
+   save();renderEditor();renderDraft();
+   toast('Lodge cleared for this week.');
+  }else{
+   targetIndexes.forEach(i=>{draft.days[i].lodge=amount;draft.days[i].lodgeAuto=false;});
+   save();renderEditor();renderDraft();
+   toast(labelAmount+' lodge applied to '+targetIndexes.length+(targetIndexes.length===1?' day.':' days.'));
+  }
+ };
+ const pickBtn=node('button','Choose days','ws-quick-lodge-days-btn');
+ pickBtn.type='button';
+ pickBtn.setAttribute('aria-haspopup','dialog');
+ pickBtn.onclick=openQuickLodgeDialog;
+ bar.append(toggle,pickBtn);
+ return bar;
+}
 function makeSheetWeekSummary(){
  const section=node('section',undefined,'ws-test-week-summary');
  section.setAttribute('aria-label','Weekly timesheet summary');
@@ -1888,6 +2029,7 @@ function makeSheetWeekSummary(){
   if(section.isConnected)photoValue.textContent=Array.isArray(list)?String(list.length):'—';
  }).catch(()=>{if(section.isConnected)photoValue.textContent='—';});
  section.append(items);
+ const lodgeBar=createQuickLodgeBar();if(lodgeBar)section.append(lodgeBar);
  const check=node('button','✓ Check timesheet','ws-test-summary-check');check.type='button';check.onclick=showMissingDetails;
  section.append(check);return section;
 }
@@ -2038,6 +2180,7 @@ function makePdfStyleWeekOverview(){
   node('strong',Number(totalHours.toFixed(2))+' h · Lodge £'+totalLodge.toFixed(2))
  );
  page.append(totals);
+ const overviewLodgeBar=createQuickLodgeBar();if(overviewLodgeBar)page.append(overviewLodgeBar);
 
  const week=draft.week;
  Promise.resolve(window.wsWorkPhotos?.list(week)).then(records=>{
@@ -2174,6 +2317,7 @@ function renderMainSheet(){
  if(singleDayView){const quick=makeSheetQuickActions(visibleSheetDay);if(quick)paper.append(quick);}
  const hours=draft.days.reduce((n,d,i)=>n+(isWorked(i)?Number(d.hours)||0:0),0),lodge=draft.days.reduce((n,d,i)=>n+(isWorked(i)?Number(d.lodge)||0:0),0);
  paper.append(node('div','WEEK TOTAL: '+Number(hours.toFixed(2))+' h · Lodge £'+lodge.toFixed(2),'preview-total'));
+ const totalLodgeBar=createQuickLodgeBar();if(totalLodgeBar)paper.append(totalLodgeBar);
  if(singleDayView&&visibleSheetDay===lastSheetWorkday()&&!getMissingDetails().length)paper.append(makeSheetWeekSummary());
  root.append(paper);if(!singleDayView){scroll.scrollLeft=weekGridScroll.left;scroll.scrollTop=weekGridScroll.top}refreshWeekTotalCheck();updateSheetMobileFooter();requestAnimationFrame(refreshWorkPhotoBadges);
 }
@@ -2800,8 +2944,6 @@ function weekCommencingLabel(week){
 }
 const SENT_WEEKS_KEY='spv-old-school-sent-weeks-v1';
 const DEFAULT_SHIFT_KEY='spv-old-school-default-shift-v1';
-const LAST_BACKUP_KEY='spv-old-school-last-backup-v1';
-const BACKUP_REMINDER_MS=7*24*60*60*1000;
 
 function readDefaultShift(){
  try{
@@ -3078,50 +3220,6 @@ function sentWeekControl(week,sheet){
  return row;
 }
 
-function lastBackupTime(){
- try{const v=Number(localStorage.getItem(LAST_BACKUP_KEY));return Number.isFinite(v)&&v>0?v:0;}catch{return 0;}
-}
-function formatBackupDate(ts){
- if(!ts)return 'No backup saved yet.';
- return 'Last backup: '+new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(ts));
-}
-function backupOverdueInfo(){
- const archiveCount=Object.keys(readWeekArchive()).length;
- const hasDraftData=Boolean(draft.employee||draft.foreman||draft.signature||draft.days.some(d=>d.job||d.site||d.amManual||d.pmManual||d.tasks.length));
- if(!archiveCount&&!hasDraftData)return null;
- const last=lastBackupTime();
- if(!last)return {daysSince:null,label:'No backup saved yet.'};
- const elapsed=Date.now()-last;
- if(elapsed<BACKUP_REMINDER_MS)return null;
- const days=Math.floor(elapsed/(24*60*60*1000));
- return {daysSince:days,label:'Last backup was '+days+' days ago.'};
-}
-function refreshBackupReminders(){
- const lastEl=$('backupLastDate');
- if(lastEl)lastEl.textContent=formatBackupDate(lastBackupTime());
- const overdue=backupOverdueInfo();
- let dismissed=false;
- try{dismissed=sessionStorage.getItem('spv-backup-reminder-dismissed')==='1';}catch{}
- for(const id of ['backupReminderTools','backupReminderStart']){
-  const el=$(id);if(!el)continue;
-  if(!overdue||dismissed){el.hidden=true;el.replaceChildren();continue;}
-  el.hidden=false;
-  el.replaceChildren();
-  const text=node('span',undefined,'ws-backup-reminder-copy');
-  text.append(node('strong','Local backup reminder'),node('small',overdue.label+' Keep a copy on this device.'));
-  const actions=node('div',undefined,'ws-backup-reminder-actions');
-  const now=node('button','Back up now','button primary ws-backup-now-btn');now.type='button';
-  now.onclick=()=>$('downloadBackup').click();
-  const dismiss=node('button','Later','button secondary ws-backup-later-btn');dismiss.type='button';
-  dismiss.onclick=()=>{
-   try{sessionStorage.setItem('spv-backup-reminder-dismissed','1');}catch{}
-   refreshBackupReminders();
-  };
-  actions.append(now,dismiss);
-  el.append(text,actions);
- }
-}
-
 function backupKeys(){
  return [KEY,WEEK_ARCHIVE_KEY,SENT_WEEKS_KEY,WORK_LIBRARY_KEY,WORK_HIDDEN_KEY,
   SITE_LIBRARY_KEY,SITE_HIDDEN_KEY,JOB_LOCATION_RECORDS_KEY,JOB_CITY_KEY,
@@ -3182,7 +3280,7 @@ function validateBackup(data){
 }
 
 const backupDialog=$('backupDialog');
-$('openBackup').onclick=()=>{refreshBackupReminders();window.wsShowDialog(backupDialog);};
+$('openBackup').onclick=()=>window.wsShowDialog(backupDialog);
 $('closeBackup').onclick=()=>backupDialog.close();
 $('downloadBackup').onclick=()=>{
  if(draftToolsUnavailable())return;
@@ -3198,11 +3296,6 @@ $('downloadBackup').onclick=()=>{
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-  try{
-   localStorage.setItem(LAST_BACKUP_KEY,String(Date.now()));
-   sessionStorage.removeItem('spv-backup-reminder-dismissed');
-  }catch{}
-  refreshBackupReminders();
   toast('Backup downloaded. Keep it somewhere safe.');
  }catch{toast('Could not create the backup.');}
 };
@@ -3303,5 +3396,5 @@ if(freshInstall||untouchedEmptyWeek)applyTemplate('standard',false);
 // pending photo operation may still need the worker's attention.
 window.wsMayReloadForUpdate=()=>!photos.some(items=>items.length)&&!processing&&!workPhotoImports&&!draftToolBusy;
 window.wsWorkPhotos.removeOldPracticePhotos().catch(err=>console.warn('Could not remove obsolete sample photos:',err));
-archiveCurrentWeek();refreshBackupReminders();if(window.matchMedia('(display-mode: standalone)').matches && window.matchMedia('(max-width: 600px)').matches){$('saveState').innerHTML='<span>Draft details stay on this device.</span><span>Work snaps aren\'t saved automatically.</span>';}else{$('saveState').textContent='Draft details stay on this device. Work snaps aren\'t saved automatically.';}
+archiveCurrentWeek();if(window.matchMedia('(display-mode: standalone)').matches && window.matchMedia('(max-width: 600px)').matches){$('saveState').innerHTML='<span>Draft details stay on this device.</span><span>Work snaps aren\'t saved automatically.</span>';}else{$('saveState').textContent='Draft details stay on this device. Work snaps aren\'t saved automatically.';}
 })();
