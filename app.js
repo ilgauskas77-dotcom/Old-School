@@ -1341,8 +1341,8 @@ function monthlyInvoiceDays(){
  }
  return days;
 }
-$('toolsPayAndIncome').addEventListener('click',()=>openPayAndIncome('week'));
-$('toolsWorkPhotos').addEventListener('click',()=>openWorkPhotoGallery(0,'am',true));
+$('toolsPayAndIncome')?.addEventListener('click',()=>openPayAndIncome('week'));
+$('toolsWorkPhotos')?.addEventListener('click',()=>openWorkPhotoGallery(0,'am',true));
 function captureFirstPageNotes(){const text=draft.days[0].notes.trim();if(text&&!draft.days[0].tasks.some(t=>sameTask(t.text,text))){draft.days[0].tasks.push({text:text.slice(0,350),period:'day'});draft.days[0].amManual=null;draft.days[0].pmManual=null;save();}}
 $('photoContinue').onclick=()=>{
  if(processing)return toast('Please wait while the photo is prepared.');
@@ -3007,7 +3007,7 @@ function updateDefaultShiftPreview(){
  preview.textContent='Net shift: '+net+' h'+(lodge?' · Lodge £'+Number(lodge).toFixed(2):' · No default lodge');
 }
 const defaultShiftDialog=$('defaultShiftDialog');
-if(defaultShiftDialog){
+if(defaultShiftDialog&&$('toolsDefaultShift')){
  $('toolsDefaultShift').onclick=()=>{
   const def=readDefaultShift();
   $('defaultShiftStart').value=def?.start||'07:00';

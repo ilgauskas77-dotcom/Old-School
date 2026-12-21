@@ -407,7 +407,9 @@ app.use((req, res, next) => {
   } else if (
     p === '/offline-worker.js' ||
     p === '/apple-touch-icon.png' ||
-    p === '/manifest.webmanifest'
+    p === '/manifest.webmanifest' ||
+    p.endsWith('.js') ||
+    p.endsWith('.css')
   ) {
     res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   } else if (p.startsWith('/icons/') || p.endsWith('.ico')) {
