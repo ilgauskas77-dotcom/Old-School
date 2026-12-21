@@ -183,6 +183,7 @@ function save(){
  }
  const archived=archiveCurrentWeek();
  refreshCopySites();
+ if(typeof refreshBackupReminders==='function')refreshBackupReminders();
  $('saveState').textContent=archived
   ?'Draft saved on this device. Work photos are stored separately on this device.'
   :'Draft saved, but Recent weeks could not update. Device storage may be full; save your PDF.';
@@ -215,15 +216,17 @@ function dedupeTasks(items){const out=[];for(const item of items){if(!out.some(o
 function timeMinutes(s){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s||''))return null;return Number(s.slice(0,2))*60+Number(s.slice(3))}
 function validManualHours(value){return /^\d{1,2}(?:\.\d{1,2})?$/.test(String(value??''))&&Number(value)>=0&&Number(value)<=23}
 function calculateDay(d,preserveManual=false){
- d.break='60';
+ const rawBreak=String(d.break??'').trim();
+ const breakMins=/^\d{1,4}$/.test(rawBreak)&&Number(rawBreak)<=1440?Number(rawBreak):60;
+ d.break=String(breakMins);
  if(preserveManual&&d.hoursManual&&validManualHours(d.hours))return true;
  d.hoursManual=false;
  const start=timeMinutes(d.start),finish=timeMinutes(d.finish);
  if(start===null||finish===null||start===finish){d.hours='';return false;}
  // A finish earlier than the start means the shift ended the following morning.
  const minutes=(finish-start+1440)%1440;
- if(minutes<60){d.hours='';return false;}
- d.hours=String(Math.round((minutes-60)/60*100)/100);
+ if(minutes<breakMins){d.hours='';return false;}
+ d.hours=String(Math.round((minutes-breakMins)/60*100)/100);
  return true;
 }
 // Lodge belongs to the NIGHT of the day shown on the SPV sheet, not to the next morning.
@@ -269,12 +272,14 @@ function clearNextDayTimesIfNeeded(index){
  return true;
 }
 function updateDayTime(index,key,value){
+ if(guardLockedWeek())return;
  const d=draft.days[index];d[key]=value;calculateDay(d);
  // Only editing the preceding day may clear the NEXT day. When the worker then
  // enters next-day times manually, retain them and show the advisory warning.
  clearNextDayTimesIfNeeded(index);autoLodgeNights();
 }
 function setDayWorked(index,checked){
+ if(guardLockedWeek())return;
  const d=draft.days[index];
  if(!checked){
    d.start='';d.finish='';d.break='';d.hours='';d.hoursManual=false;d.lodge='';
@@ -298,7 +303,6 @@ function autoLodgeNights(){const allSeven=draft.days.every((_,i)=>isWorked(i));
     d.lodge=overnight?'50':'';
   });
 }
-function setField(index,key,value){const d=draft.days[index];if(LOC_KEYS.includes(key)){changeLocation(index,key,value)}else if(['start','finish'].includes(key)){updateDayTime(index,key,value)}else if(key==='break'){d[key]=value;calculateDay(d);autoLodgeNights()}else d[key]=value;save();if(index===day){const e=$(key);if(e)e.value=value;$('hoursResult').textContent=d.hours?d.hours+' net hours':'Hours not entered'}renderDraft()}
 // The Premium day cards mirror the actual SPV Timesheet Online fields, not a generic spreadsheet.
 function premiumDescription(d,period){
   const manual=d[period+'Manual'];
@@ -312,7 +316,6 @@ function premiumDescription(d,period){
   // Morning work must never silently fill an empty afternoon field.
   return manual||'';
 }
-function premiumSite(d){return [d.job,d.site,d.town].filter(Boolean).join('\n')||''}
 const RECENT_FIELDS_KEY='spv-worksnap-recent-fields-v1';
 const CLEARED_PICKER_KEY='spv-worksnap-cleared-picker-values-v1';
 function clearedPickerValues(){try{const v=JSON.parse(localStorage.getItem(CLEARED_PICKER_KEY)||'{}');return {job:Array.isArray(v.job)?v.job:[],town:Array.isArray(v.town)?v.town:[]}}catch{return {job:[],town:[]}}}
@@ -403,6 +406,7 @@ function fieldChoices(field,index){const key=['amManual','pmManual'].includes(fi
  const seen=new Set();return options.map(v=>String(v).trim()).filter(v=>{const lower=v.toLocaleLowerCase();if(!lower||seen.has(lower)||(key==='work'&&hiddenWorkPhrases.has(lower)))return false;seen.add(lower);return true;}).slice(0,key==='work'?400:8);
 }
 function openFieldPicker(index,field,label){
+ if(guardLockedWeek())return;
  const sheetScroll=document.querySelector('#sheetMainBody .ws-grid-scroll');
  const position={x:window.scrollX,y:window.scrollY,left:sheetScroll?.scrollLeft||0,top:sheetScroll?.scrollTop||0};
  const restorePosition=()=>{
@@ -521,6 +525,58 @@ function renderWorkComposer(dialog,header,index,field,restorePosition){
  picker.onchange=()=>importWorkSlotPhotos(picker,index,field);
  attachments.append(camera,picker);
  const send=node('button','Add','ws-composer-send ws-work-action');send.type='button';
+ const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null,listening=false,speechBase='';
+ let micButton=null;
+ const setListeningState=active=>{
+  listening=active;
+  if(!micButton)return;
+  micButton.classList.toggle('is-listening',active);
+  micButton.setAttribute('aria-pressed',String(active));
+  micButton.setAttribute('aria-label',active?'Stop voice dictation':'Dictate work description');
+ };
+ const stopRecognition=()=>{
+  if(recognition){try{recognition.stop();}catch{}}
+  setListeningState(false);
+ };
+ if(SpeechRec){
+  micButton=node('button',undefined,'ws-composer-mic');
+  micButton.type='button';
+  micButton.setAttribute('aria-pressed','false');
+  micButton.setAttribute('aria-label','Dictate work description');
+  micButton.title='Dictate work description';
+  micButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3M8 22h8"/></svg>';
+  micButton.onclick=()=>{
+   if(atJobLimit())return;
+   if(listening){stopRecognition();announce('Dictation stopped.');return;}
+   try{
+    recognition=new SpeechRec();
+    recognition.lang='en-GB';
+    recognition.interimResults=true;
+    recognition.continuous=false;
+    speechBase=input.value.trim();
+    recognition.onstart=()=>{setListeningState(true);announce('Listening… speak your work description.');};
+    recognition.onresult=event=>{
+     let transcript='';
+     for(let i=0;i<event.results.length;i++){transcript+=event.results[i][0].transcript;}
+     const combined=(speechBase?speechBase+' ':'')+transcript.trim();
+     input.value=combined.slice(0,350);
+     paintSuggestions();
+    };
+    recognition.onerror=event=>{
+     setListeningState(false);
+     if(event?.error==='not-allowed'||event?.error==='service-not-allowed')toast('Microphone access denied. Allow microphone permission in your browser.');
+     else if(event?.error==='audio-capture')toast('No microphone found on this device.');
+     else if(event?.error!=='no-speech'&&event?.error!=='aborted')announce('Could not hear that. Try again.');
+    };
+    recognition.onend=()=>{setListeningState(false);recognition=null;};
+    recognition.start();
+   }catch{
+    setListeningState(false);
+    toast('Voice dictation is not available in this browser.');
+   }
+  };
+ }
  const editStatus=node('div',undefined,'ws-work-edit-status');
  const cancelEdit=node('button','Cancel');cancelEdit.type='button';
  editStatus.append(node('span','Editing work'),cancelEdit);editStatus.hidden=true;
@@ -647,10 +703,12 @@ function renderWorkComposer(dialog,header,index,field,restorePosition){
  input.addEventListener('keydown',event=>{
   if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();if(!send.disabled)send.click();}
  });
- composer.append(attachments,input,send);
+ if(micButton)composer.append(attachments,input,micButton,send);
+ else composer.append(attachments,input,send);
  dock.append(editStatus,limitNotice,composer,status);
  dialog.replaceChildren(header,body,dock);
  dialog.addEventListener('close',()=>{
+  stopRecognition();
   restorePosition();
   if(advanceAfterClose)requestAnimationFrame(()=>openFieldPicker(index,'pmManual','After break'));
  },{once:true});
@@ -681,122 +739,9 @@ function applyLinkedLocation(index,record){
  requestAnimationFrame(()=>{restoreSheetScrollPosition(position);requestAnimationFrame(()=>restoreSheetScrollPosition(position));});
 }
 function openLinkedLocationPicker(index){
+ if(guardLockedWeek())return;
  // Use the same Recent job sites dialog as Tools. One editor, one saved list.
  return openRecentSitesDialog(index);
- let dlg=document.getElementById('wsLinkedLocationPicker');
- if(!dlg){dlg=document.createElement('dialog');dlg.id='wsLinkedLocationPicker';document.body.append(dlg)}
- dlg.className='ws-field-picker ws-work-composer-dialog ws-site-smart-dialog';dlg.replaceChildren();
- const head=node('div',undefined,'ws-picker-head');head.append(node('strong',DAYS[index]+' · Site'));
- const close=node('button','×');close.type='button';close.setAttribute('aria-label','Close location choices');close.onclick=()=>dlg.close();head.append(close);
- const body=node('div',undefined,'ws-picker-scroll-body');
- const results=node('div',undefined,'ws-site-results');
- const form=node('div',undefined,'ws-site-add-form recent-site-form');form.hidden=true;
- const formTitle=node('h3','Add or change a job location');
- const makeField=(title,value,max,placeholder,role)=>{const label=node('label',title,'ws-site-form-label spv-options-label site-form-'+role);const input=node('input');input.type='text';input.value=value||'';input.maxLength=max;input.placeholder=placeholder;input.autocomplete='off';if(role==='job'){input.inputMode='numeric';input.setAttribute('enterkeyhint','done');}label.append(input);return {label,input}};
- const d=draft.days[index];
- const site=makeField('Store / business',d.site||'',100,'e.g. Iceland','business');
- const town=makeField('Town / city',d.town,100,'e.g. Wembley','town');
- const job=makeField('Job number',d.job,30,'e.g. 5668','job');
- const stores=node('datalist');stores.id='wsLinkedStores';for(const name of ['Iceland','Spar','Cognita']){const option=node('option');option.value=name;stores.append(option)}site.input.setAttribute('list',stores.id);
- const saveButton=node('button','Save this location','ws-picker-save ws-site-save');saveButton.type='button';
- const backButton=node('button','Back to sites','ws-site-back');backButton.type='button';
- let editingPickerSite=null;
- const showResults=()=>{
-  form.hidden=true;results.hidden=false;searchButton.hidden=false;add.hidden=false;
-  formActions.hidden=true;buttons.hidden=false;
-  searchPanel.hidden=searchButton.getAttribute('aria-expanded')!=='true';
-  editingPickerSite=null;paint();body.scrollTop=0;
-  add.focus({preventScroll:true});
- };
- const openForm=(original=null)=>{
-  editingPickerSite=original;
-  job.input.value=original?.job||d.job||'';
-  town.input.value=original?.town||d.town||'';
-  site.input.value=original?.site||d.site||'';
-  formTitle.textContent=original?'Edit saved job site':'Add a job location';
-  saveButton.textContent=original?'Save changes':'Save this location';
-  searchPanel.hidden=true;searchButton.hidden=true;add.hidden=true;
-  formActions.hidden=false;buttons.hidden=true;
-  results.hidden=true;form.hidden=false;body.scrollTop=0;
-  formTitle.focus({preventScroll:true});
- };
- formTitle.tabIndex=-1;
- const acceptNew=record=>{
-  if(!record.job)return toast('Enter the job number.');
-  if(!record.town)return toast('Enter the location / area.');
-  if(!record.site){site.input.focus({preventScroll:true});return toast('Enter the Store / business name. It is required for a complete timesheet.');}
-  if(!upsertSavedSite(record,editingPickerSite))return;
-  if(editingPickerSite){showResults();toast('Site updated. Tap the revised site to use it for this day; old timesheets stay unchanged.');}
-  else{dlg.close();applyLinkedLocation(index,record);}
- };
- saveButton.onclick=()=>acceptNew({job:job.input.value.trim(),town:town.input.value.trim(),site:site.input.value.trim()});
- backButton.onclick=showResults;
- const formActions=node('div',undefined,'ws-site-form-actions');formActions.append(saveButton);formActions.hidden=true;
- const formHeading=node('div',undefined,'ws-site-form-heading');formHeading.append(formTitle,backButton);
- form.append(formHeading,site.label,town.label,job.label,stores);
- body.append(results,form);
- const dock=node('div',undefined,'ws-site-toolbar');
- const buttons=node('div',undefined,'ws-site-pills');
- const closePill=node('button','Close','ws-site-pill');closePill.type='button';closePill.onclick=()=>dlg.close();
- const searchButton=node('button','Search','ws-site-pill');searchButton.type='button';
- searchButton.setAttribute('aria-expanded','false');searchButton.setAttribute('aria-controls','wsSiteSearchPanel');
- const add=node('button','+ Add','ws-site-pill ws-site-add');add.type='button';add.onclick=()=>openForm();
- const searchPanel=node('div',undefined,'ws-site-search-panel');searchPanel.id='wsSiteSearchPanel';searchPanel.hidden=true;
- const search=node('input');search.type='search';search.placeholder='Job, store or location';search.autocomplete='off';
- search.setAttribute('aria-label','Search saved job locations');search.setAttribute('enterkeyhint','search');
- searchPanel.append(search);
- const paint=()=>{
-  const q=search.value.trim().toLocaleLowerCase();
-  const terms=q.split(/\s+/).filter(Boolean);
-  const filtered=locationChoices().filter(({job,town,site})=>{
-   const text=[job,town,site].join(' ').toLocaleLowerCase();
-   return terms.every(term=>text.includes(term));
-  });
-  results.replaceChildren();
-  results.append(node('p',q?filtered.length?filtered.length+' matching locations':'No matching locations.':filtered.length?'Saved and recently used locations':'No complete job sites yet. Tap + Add to save one.','ws-picker-subtitle'));
-  for(const record of filtered){
-   const row=node('div',undefined,'ws-site-result-row');
-   const button=node('button',undefined,'ws-picker-option ws-site-result');button.type='button';
-   button.append(node('strong',record.site+' · '+record.town),node('small','Job '+record.job));
-   button.onclick=()=>{
-    dlg.close();applyLinkedLocation(index,record);
-   };
-   const menu=siteActionMenu(record,{
-    onEdit:()=>openForm(record),
-    onSaved:siteIsSaved(record)?null:()=>{if(upsertSavedSite(record)){paint();toast('Saved to My job sites.');}},
-    onDelete:()=>{if(deleteSiteRecord(record))paint();}
-   });
-   row.append(button,menu);results.append(row);
-  }
-  body.scrollTop=0;
- };
- searchButton.onclick=()=>{
-  const expand=searchPanel.hidden;
-  searchButton.setAttribute('aria-expanded',String(expand));
-  searchPanel.hidden=!expand;
-  if(expand)search.focus({preventScroll:true});
-  else{search.value='';paint();}
- };
- search.addEventListener('input',paint);
- search.addEventListener('keydown',event=>{
-  if(event.key==='Enter'&&!event.isComposing){event.preventDefault();search.blur();}
- });
- buttons.append(closePill,searchButton,add);dock.append(searchPanel,buttons,formActions);dlg.append(head,body,dock);paint();
- dlg.tabIndex=-1;window.wsShowDialog(dlg);dlg.focus({preventScroll:true});body.scrollTop=0;
- const viewport=window.visualViewport;
- const fit=()=>{if(!dlg.open)return;const visible=viewport?.height||window.innerHeight,offset=viewport?.offsetTop||0;
-  const height=Math.min(730,Math.max(160,Math.floor(visible*.91)),Math.max(160,visible-14));
-  dlg.style.setProperty('--ws-composer-height',height+'px');dlg.style.setProperty('--ws-composer-top',Math.round(offset+Math.max(7,(visible-height)/2))+'px');};
- const revealField=()=>{if(!dlg.open||form.hidden||!form.contains(document.activeElement))return;
-  const field=document.activeElement.closest('label')||document.activeElement;
-  const bounds=field.getBoundingClientRect(),windowBounds=body.getBoundingClientRect();
-  if(bounds.bottom>windowBounds.bottom-10)body.scrollTop+=bounds.bottom-windowBounds.bottom+14;
-  else if(bounds.top<windowBounds.top+10)body.scrollTop-=windowBounds.top-bounds.top+14;
- };
- const refit=()=>{requestAnimationFrame(()=>{fit();requestAnimationFrame(revealField)});setTimeout(()=>{fit();revealField()},140);setTimeout(()=>{fit();revealField()},350)};
- viewport?.addEventListener('resize',fit);viewport?.addEventListener('scroll',fit);window.addEventListener('resize',fit);window.addEventListener('orientationchange',refit);
- dlg.addEventListener('focusin',refit);dlg.addEventListener('focusout',refit);
- dlg.addEventListener('close',()=>{viewport?.removeEventListener('resize',fit);viewport?.removeEventListener('scroll',fit);window.removeEventListener('resize',fit);window.removeEventListener('orientationchange',refit);dlg.removeEventListener('focusin',refit);dlg.removeEventListener('focusout',refit);dlg.style.removeProperty('--ws-composer-height');dlg.style.removeProperty('--ws-composer-top');},{once:true});fit();
 }
 function locationMiniPill(parent,index,d){
  const wrap=node('div',undefined,'preview-field ws-location-picker-field'+(!d.job.trim()&&isExpectedWorkDay(index)?' preview-missing':''));
@@ -867,6 +812,7 @@ function renderPremiumWeek(){
   $('premiumLodge').textContent='Lodge £'+lodge.toFixed(2);
 }
 function applyTemplate(which,ask=true){
+  if(ask&&guardLockedWeek())return false;
   const label=which==='standard'?'Standard week (52.5 h, £200 lodge)':which==='six'?'Six-day week (63.5 h, £250 lodge)':which==='long'?'Long week (77 h, £350 lodge)':'Manual hours';
   if(ask&&!confirm('Apply '+label+'? Existing times and lodge values will be replaced. Descriptions and photos will stay.'))return false;
   setTemplateHours(which);
@@ -956,9 +902,8 @@ function renderDraft(){
  $('confirmedCount').textContent=count+' '+(count===1?'job':'jobs');
 
 }
-function weekText(){cascadeLocations();const parts=['SPV WORKSNAP — REVIEWED WORK-DESCRIPTION DRAFT',draft.employee?'Employee: '+draft.employee:'','Week commencing: '+draft.week,'Trade: '+$('trade').selectedOptions[0].textContent,''];draft.days.forEach((d,i)=>{const am=(d.amManual||'').trim(),pm=(d.pmManual||'').trim();if(!d.tasks.some(t=>t.text.trim())&&!am&&!pm&&!(Number(d.hours)>0))return;parts.push(DAYS[i]+' · '+dateLabel(i),siteInfo(d)||'Site: not entered');if(d.start||d.finish)parts.push('Times: '+(d.start||'not entered')+'–'+(d.finish||'not entered')+' | Break: 60 min | Net hours: '+(d.hours||'not calculated'));if(am)parts.push('• Before break: '+am);if(pm)parts.push('• After break: '+pm);if(!am&&!pm)for(const task of d.tasks)if(task.text.trim())parts.push('• '+periodName(task.period)+': '+task.text.trim());parts.push('')});parts.push('Descriptions confirmed by the user. Hours, attendance, signature and submission are not supplied or verified by photo analysis.');return parts.filter((v,i)=>v!==''||i>3).join('\n')}
-for(const key of ['job','site','town','notes'])$(key).addEventListener('input',()=>{if(LOC_KEYS.includes(key))changeLocation(day,key,$(key).value);else draft.days[day][key]=$(key).value;invalidate();save();if(key!=='notes')renderDraft()});
-$('employee').oninput=()=>{draft.employee=$('employee').value;save()};$('trade').onchange=()=>{draft.trade=$('trade').value;invalidate();save()};
+for(const key of ['job','site','town','notes'])$(key).addEventListener('input',()=>{if(guardLockedWeek()){$(key).value=draft.days[day][key]||'';return;}if(LOC_KEYS.includes(key))changeLocation(day,key,$(key).value);else draft.days[day][key]=$(key).value;invalidate();save();if(key!=='notes')renderDraft()});
+$('employee').oninput=()=>{if(guardLockedWeek()){$('employee').value=draft.employee||'';return;}draft.employee=$('employee').value;save()};$('trade').onchange=()=>{if(guardLockedWeek()){$('trade').value=draft.trade;return;}draft.trade=$('trade').value;invalidate();save()};
 
 let weekPickerAnchor='';
 function showWeekPickerLabels(expanded){
@@ -1411,7 +1356,7 @@ $('apply').onclick=()=>{if(reviewContext!==context())return toast('The photos or
 for(const key of ['start','finish'])$(key).oninput=()=>{updateDayTime(day,key,$(key).value);const d=draft.days[day];$('hoursResult').textContent=d.hours?d.hours+' net hours':'Complete valid times to calculate hours';save();renderDraft()};
 // Signature must be drawn by the actual foreman; never generate one automatically.
 const signatureDialog=$('signatureDialog');
-function openSignatureDialog(){if(!signatureDialog.open)window.wsShowDialog(signatureDialog);}
+function openSignatureDialog(){if(guardLockedWeek())return;if(!signatureDialog.open)window.wsShowDialog(signatureDialog);}
 $('openSignature').onclick=openSignatureDialog;
 $('closeSignature').onclick=()=>signatureDialog.close();
 signatureDialog.addEventListener('click',event=>{if(event.target===signatureDialog)signatureDialog.close()});
@@ -1474,8 +1419,8 @@ if(signCanvas){
   window.spvRestoreSignature=restoreSignature;restoreSignature();refreshSignatureStatus();
 }
 $('applyHoursTemplate').onclick=()=>applyTemplate($('hoursTemplate').value);
-$('hoursTemplate').onchange=()=>{const next=$('hoursTemplate').value;if(next===draft.weekTemplate)return;const ok=applyTemplate(next,draft.days.some(d=>d.start||d.finish||d.hours));if(!ok)$('hoursTemplate').value=draft.weekTemplate;};
-$('foreman').oninput=()=>{draft.foreman=$('foreman').value.trim().slice(0,80);save()};
+$('hoursTemplate').onchange=()=>{const next=$('hoursTemplate').value;if(next===draft.weekTemplate)return;if(guardLockedWeek()){$('hoursTemplate').value=draft.weekTemplate;return;}const ok=applyTemplate(next,draft.days.some(d=>d.start||d.finish||d.hours));if(!ok)$('hoursTemplate').value=draft.weekTemplate;};
+$('foreman').oninput=()=>{if(guardLockedWeek()){$('foreman').value=draft.foreman||'';return;}draft.foreman=$('foreman').value.trim().slice(0,80);save()};
 
 $('calculate').onclick=()=>{const d=draft.days[day];if(!calculateDay(d))return toast('Enter valid start, finish and unpaid break minutes.');$('hoursResult').textContent=d.hours+' net hours';save();renderDraft()};
 // Main sheet editor uses the same draft and field model as PDF preview.
@@ -1570,6 +1515,7 @@ function oldSchoolHoursChoice(parent,index){
  const d=draft.days[index];
  const values=[...new Set([...HALF_HOUR_HOURS,d.hours])].filter(value=>value!=='').sort((a,b)=>Number(a)-Number(b));
  const trigger=compactChoice(parent,DAYS[index]+' net hours',d.hours,d.hours||'—',choice=>{
+  if(guardLockedWeek())return;
   if(choice==='__manual__'){openManualHoursDialog(index);return;}
   if(choice==='__auto__')calculateDay(d);
   else{d.hours=choice;d.hoursManual=true;}
@@ -1584,7 +1530,7 @@ function timeChoice(parent,label,value,onChange,defaultTime){
  // Keep times from older drafts that fall between half-hour options.
  if(value&&!values.includes(value)){values.push(value);values.sort();}
  return compactChoice(parent,label,value,value||'—',time=>{
-  if(time===value)return;
+  if(guardLockedWeek()||time===value)return;
   onChange(time);
   save();
  },values.map(time=>[time,time]),value||defaultTime,label);
@@ -1604,6 +1550,7 @@ function compactChoice(parent,label,value,display,onChange,choices,initial,capti
 }
 
 function openCompactChoice(trigger,label,value,onChange,choices,initial){
+ if(guardLockedWeek())return;
  const dialog=node('dialog',undefined,'ws-time-wheel');
  dialog.setAttribute('aria-label',label);
  const wheel=node('div',undefined,'ws-time-wheel-scroll');
@@ -1700,9 +1647,11 @@ function lodgeChoice(parent,d){
  const preset=options.some(([key])=>key===current);
  options.push(['__manual__',preset?'Enter manually…':'Edit £'+current]);
  const apply=value=>{
+  if(guardLockedWeek())return;
   d.lodge=value;d.lodgeAuto=false;save();renderDraft();
  };
  const trigger=compactChoice(parent,'Lodge amount',preset?current:'__manual__',current?'£'+current:singleDayView?'None':'—',choice=>{
+  if(guardLockedWeek())return;
   if(choice==='__manual__')openManualLodgeDialog(current,apply);
   else apply(choice);
  },options,preset?current:'__manual__','Lodge (£)');
@@ -1748,6 +1697,7 @@ function previewField(parent,label,value,onChange,options={}){
   return control;
 }
 function copyYesterdayWork(index){
+ if(guardLockedWeek())return;
  if(index<1||index>6)return;
  const previous=draft.days[index-1],current=draft.days[index];
  if(!isWorked(index)||!isWorked(index-1))return;
@@ -1759,6 +1709,29 @@ function copyYesterdayWork(index){
  current.amManualEntries=storedWorkEntries(previous,'amManual');current.pmManualEntries=storedWorkEntries(previous,'pmManual');
  current.tasks=previous.tasks.map(task=>({...task}));
  save();renderDraft();toast('Work descriptions copied from '+DAYS[index-1]+'. Check they match today’s work.');
+}
+function copyFullDay(index){
+ if(guardLockedWeek())return;
+ if(index<1||index>6)return;
+ const previous=draft.days[index-1],current=draft.days[index];
+ if(!isWorked(index)||!isWorked(index-1))return;
+ const hasExisting=Boolean(premiumDescription(current,'am').trim()||premiumDescription(current,'pm').trim()||current.job||current.site);
+ if(hasExisting&&!confirm('Copy full day from '+DAYS[index-1]+' to '+DAYS[index]+'? Hours, lodge, job site and work descriptions will be replaced. Photos stay unchanged.'))return;
+ current.start=previous.start;current.finish=previous.finish;current.break=previous.break;
+ current.hours=previous.hours;current.hoursManual=previous.hoursManual;
+ current.lodge=previous.lodge;current.lodgeAuto=false;
+ if(previous.job&&previous.town){
+  current.siteAnchor=true;
+  current.siteBase=locationOf(previous);
+  current.site=previous.site||'';
+  current.siteManual=Boolean(previous.site);
+ }
+ current.amManual=previous.amManual;current.pmManual=previous.pmManual;
+ current.amManualEntries=storedWorkEntries(previous,'amManual');
+ current.pmManualEntries=storedWorkEntries(previous,'pmManual');
+ current.tasks=previous.tasks.map(task=>({...task}));
+ cascadeLocations();save();renderDraft();
+ toast('Full day copied from '+DAYS[index-1]+'. Check times and work match today.');
 }
 const sheetColumns=['Day','Start','Finish','Hours','Lodge','Site','Before break','After break'];
 let singleDayView=!window.matchMedia('(min-width:1024px)').matches, visibleSheetDay=-1, weekGridScroll={left:0,top:0};
@@ -1857,15 +1830,32 @@ function renderSheetViewControls(){
  return controls;
 }
 function makeSheetQuickActions(index){
+ if(isWeekLocked(draft.week))return null;
  const actions=node('div',undefined,'ws-test-quick-actions');
+ if(index>=0&&isWorked(index)&&readDefaultShift()){
+  const defaultsBtn=node('button','Apply defaults','ws-test-quick-button ws-quick-defaults');
+  defaultsBtn.type='button';
+  defaultsBtn.title='Fill this day with your saved default hours, break and lodge.';
+  defaultsBtn.onclick=()=>applyDefaultShiftToDay(index);
+  actions.append(defaultsBtn);
+ }
  if(index>0&&isWorked(index)){
   const prior=draft.days[index-1];
+  if(isWorked(index-1)){
+   const fullBtn=node('button','Copy full day','ws-test-quick-button ws-quick-full-day');
+   fullBtn.type='button';
+   fullBtn.title='Copy hours, lodge, site and work descriptions from '+DAYS[index-1]+'.';
+   fullBtn.onclick=()=>copyFullDay(index);
+   actions.append(fullBtn);
+  }
   if(prior.job&&prior.town){
    const same=['job','site','town'].every(key=>(prior[key]||'')===(draft.days[index][key]||''));
    if(!same){
     const siteButton=node('button','Use yesterday’s site','ws-test-quick-button');siteButton.type='button';
     siteButton.title='Copy the previous site; hours and work descriptions stay unchanged.';
-    siteButton.onclick=()=>{const current=draft.days[index];
+    siteButton.onclick=()=>{
+     if(guardLockedWeek())return;
+     const current=draft.days[index];
      if((current.job||current.town)&&!confirm('Use '+DAYS[index-1]+'’s job site for '+DAYS[index]+'? This can also update following days that inherit the site.'))return;
      applyLinkedLocation(index,locationOf(prior));
     };actions.append(siteButton);
@@ -2068,18 +2058,41 @@ function renderMainSheet(){
  else if(previousGrid)weekGridScroll={left:previousGrid.scrollLeft,top:previousGrid.scrollTop};
  root.dataset.week=draft.week;
  cascadeLocations();root.replaceChildren();
+ const sent=isWeekSent(draft.week);
+ const locked=isWeekLocked(draft.week);
+ const buildTitleRow=()=>{
+  const row=node('div',undefined,'ws-sheet-title-row');
+  row.append(node('h3','SPV · TIMESHEET'));
+  if(sent)row.append(node('span',locked?'Sent · Locked':'Sent','ws-sent-badge'+(locked?' is-locked':'')));
+  return row;
+ };
+ const buildLockedBanner=()=>{
+  if(!locked)return null;
+  const banner=node('div',undefined,'ws-locked-banner');
+  banner.setAttribute('role','status');
+  const copy=node('span','This week is sent and locked against accidental edits.');
+  const unlock=node('button','Unlock to edit','button secondary ws-unlock-btn');
+  unlock.type='button';
+  unlock.onclick=()=>{
+   if(!confirm('Unlock this sent week so you can make changes? Remember to re-send the updated PDF afterwards.'))return;
+   setWeekLocked(draft.week,false);
+   renderMainSheet();
+   refreshSignatureStatus();
+   toast('Week unlocked for editing.');
+  };
+  banner.append(copy,unlock);
+  return banner;
+ };
  if(pdfStyleWeek){
   document.body.dataset.sheetView='full-week-overview';
-  const paper=node('section',undefined,'ws-grid-paper ws-pdf-week-view');
-  const title=node('div',undefined,'ws-sheet-title-row');
-  title.append(node('h3','SPV · TIMESHEET'));
-  paper.append(title,renderSheetViewControls(),node('p','Tap a day to edit it, or tap a name or W/C to edit your details','ws-pdf-week-hint'),makePdfStyleWeekOverview());
+  const paper=node('section',undefined,'ws-grid-paper ws-pdf-week-view'+(locked?' is-week-locked':''));
+  const lockedBanner=buildLockedBanner();
+  paper.append(buildTitleRow(),...(lockedBanner?[lockedBanner]:[]),renderSheetViewControls(),node('p',locked?'Tap Unlock above to amend this sent week.':'Tap a day to edit it, or tap a name or W/C to edit your details','ws-pdf-week-hint'),makePdfStyleWeekOverview());
   root.append(paper);refreshWeekTotalCheck();updateSheetMobileFooter();return;
  }
- const paper=node('section',undefined,'ws-grid-paper');
- const titleRow=node('div',undefined,'ws-sheet-title-row');
- titleRow.append(node('h3','SPV · TIMESHEET'));
- paper.append(titleRow);
+ const paper=node('section',undefined,'ws-grid-paper'+(locked?' is-week-locked':''));
+ const lockedBanner=buildLockedBanner();
+ paper.append(buildTitleRow(),...(lockedBanner?[lockedBanner]:[]));
  const meta=node('div',undefined,'ws-grid-meta ws-grid-meta-layout');
  const metaLine=(label,value,cls,field)=>{
   const line=setupFieldButton(node('button',undefined,cls),label,field);if(label)line.append(node('strong',label+': '));
@@ -2111,6 +2124,7 @@ function renderMainSheet(){
   check.type='checkbox';check.checked=incomplete;
   check.setAttribute('aria-label',singleDayView?DAYS[i]+' working day':DAYS[i]+' worked');
   check.onchange=()=>{
+   if(guardLockedWeek()){check.checked=incomplete;return;}
    setDayWorked(i,check.checked);
    if(singleDayView)root.querySelector('.ws-single-day .ws-grid-worked input')?.focus({preventScroll:true});
   };
@@ -2226,6 +2240,9 @@ $('sendPDF').onclick=async()=>{
      const body=encodeURIComponent(text);
      window.location.href='mailto:?subject='+subject+'&body='+body;
    }
+   await markWeekSent(draft.week,pdfDraft(),true);
+   renderMainSheet();
+   toast('Marked as sent & locked. Tap Unlock on the Timesheet to amend later.');
  }catch(e){if(e?.name!=='AbortError')toast(e?.message||'Could not share PDF.');}
  finally{b.disabled=false;}
 };
@@ -2782,12 +2799,156 @@ function weekCommencingLabel(week){
  return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(week+'T12:00:00Z'));
 }
 const SENT_WEEKS_KEY='spv-old-school-sent-weeks-v1';
+const DEFAULT_SHIFT_KEY='spv-old-school-default-shift-v1';
+const LAST_BACKUP_KEY='spv-old-school-last-backup-v1';
+const BACKUP_REMINDER_MS=7*24*60*60*1000;
 
-function previousSites(){
+function readDefaultShift(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(DEFAULT_SHIFT_KEY)||'null');
+  if(!raw||typeof raw!=='object')return null;
+  const start=/^\d{2}:\d{2}$/.test(raw.start)?raw.start:'';
+  const finish=/^\d{2}:\d{2}$/.test(raw.finish)?raw.finish:'';
+  const brk=/^\d{1,4}$/.test(String(raw.break??''))&&Number(raw.break)<=1440?String(raw.break):'60';
+  const lodge=/^\d{1,5}(\.\d{1,2})?$/.test(String(raw.lodge??''))?String(raw.lodge):'';
+  if(!start&&!finish&&!lodge)return null;
+  return {start,finish,break:brk,lodge};
+ }catch{return null;}
+}
+function applyDefaultShiftToDay(index,ask=true){
+ if(guardLockedWeek())return;
+ const def=readDefaultShift();
+ if(!def)return toast('Save default hours & lodge in Tools first.');
+ const d=draft.days[index];
+ if(!isWorked(index))return;
+ if(ask&&(d.start||d.finish||d.lodge)&&!confirm('Apply your default hours and lodge to '+DAYS[index]+'?'))return;
+ if(def.start)d.start=def.start;
+ if(def.finish)d.finish=def.finish;
+ d.break=def.break;
+ d.hoursManual=false;
+ if(def.start&&def.finish)calculateDay(d);
+ if(def.lodge!==''){d.lodge=def.lodge;d.lodgeAuto=false;}
+ save();renderEditor();renderDraft();
+ toast('Default hours & lodge applied to '+DAYS[index]+'.');
+}
+function applyDefaultShiftToWeek(){
+ if(guardLockedWeek())return false;
+ const def=readDefaultShift();
+ if(!def){toast('Enter and save your default shift first.');return false;}
+ const workedIndexes=draft.days.map((_,i)=>i).filter(i=>isWorked(i));
+ if(!workedIndexes.length){toast('No worked days selected this week.');return false;}
+ if(!confirm('Apply your default hours and lodge to all '+workedIndexes.length+' worked days this week? Work descriptions and sites stay unchanged.'))return false;
+ workedIndexes.forEach(i=>{
+  const d=draft.days[i];
+  if(def.start)d.start=def.start;
+  if(def.finish)d.finish=def.finish;
+  d.break=def.break;
+  d.hoursManual=false;
+  if(def.start&&def.finish)calculateDay(d);
+  if(def.lodge!==''){d.lodge=def.lodge;d.lodgeAuto=false;}
+ });
+ save();renderEditor();renderDraft();
+ toast('Defaults applied to '+workedIndexes.length+' worked days.');
+ return true;
+}
+function updateDefaultShiftPreview(){
+ const preview=$('defaultShiftPreview');if(!preview)return;
+ const start=timeMinutes($('defaultShiftStart').value);
+ const finish=timeMinutes($('defaultShiftFinish').value);
+ const rawBreak=$('defaultShiftBreak').value.trim();
+ const brk=/^\d{1,4}$/.test(rawBreak)&&Number(rawBreak)<=1440?Number(rawBreak):60;
+ if(start===null||finish===null||start===finish){preview.textContent='Choose valid start and finish times.';return;}
+ const mins=(finish-start+1440)%1440;
+ if(mins<brk){preview.textContent='Break is longer than the shift.';return;}
+ const net=Math.round((mins-brk)/60*100)/100;
+ const lodge=$('defaultShiftLodge').value.trim();
+ preview.textContent='Net shift: '+net+' h'+(lodge?' · Lodge £'+Number(lodge).toFixed(2):' · No default lodge');
+}
+const defaultShiftDialog=$('defaultShiftDialog');
+if(defaultShiftDialog){
+ $('toolsDefaultShift').onclick=()=>{
+  const def=readDefaultShift();
+  $('defaultShiftStart').value=def?.start||'07:00';
+  $('defaultShiftFinish').value=def?.finish||'19:00';
+  $('defaultShiftBreak').value=def?.break??'60';
+  $('defaultShiftLodge').value=def?.lodge??'50';
+  $('clearDefaultShift').hidden=!def;
+  updateDefaultShiftPreview();
+  window.wsShowDialog(defaultShiftDialog);
+ };
+ $('closeDefaultShift').onclick=()=>defaultShiftDialog.close();
+ defaultShiftDialog.addEventListener('click',e=>{if(e.target===defaultShiftDialog)defaultShiftDialog.close();});
+ for(const id of ['defaultShiftStart','defaultShiftFinish','defaultShiftBreak','defaultShiftLodge'])$(id).addEventListener('input',updateDefaultShiftPreview);
+ $('saveDefaultShift').onclick=()=>{
+  const start=$('defaultShiftStart').value.trim();
+  const finish=$('defaultShiftFinish').value.trim();
+  const brk=$('defaultShiftBreak').value.trim()||'60';
+  const lodge=$('defaultShiftLodge').value.trim();
+  if(!start||!finish)return toast('Choose both start and finish times.');
+  if(!/^\d{1,4}$/.test(brk)||Number(brk)>1440)return toast('Enter unpaid break between 0 and 1440 minutes.');
+  if(lodge&&(!/^\d{1,5}(\.\d{1,2})?$/.test(lodge)))return toast('Enter a valid lodge amount.');
+  try{
+   localStorage.setItem(DEFAULT_SHIFT_KEY,JSON.stringify({start,finish,break:brk,lodge}));
+   $('clearDefaultShift').hidden=false;
+   renderMainSheet();
+   toast('Default hours & lodge saved.');
+  }catch{toast('Could not save defaults on this device.');}
+ };
+ $('applyDefaultShiftWeek').onclick=()=>{
+  const start=$('defaultShiftStart').value.trim();
+  const finish=$('defaultShiftFinish').value.trim();
+  const brk=$('defaultShiftBreak').value.trim()||'60';
+  const lodge=$('defaultShiftLodge').value.trim();
+  if(start&&finish){
+   try{localStorage.setItem(DEFAULT_SHIFT_KEY,JSON.stringify({start,finish,break:brk,lodge}));}catch{}
+  }
+  if(applyDefaultShiftToWeek())defaultShiftDialog.close();
+ };
+ $('clearDefaultShift').onclick=()=>{
+  if(!confirm('Clear your saved default hours and lodge?'))return;
+  try{localStorage.removeItem(DEFAULT_SHIFT_KEY);}catch{}
+  $('clearDefaultShift').hidden=true;
+  renderMainSheet();
+  toast('Saved defaults cleared.');
+ };
+}
+
+function isWeekSent(week=draft.week){
+ return Boolean(storedObject(SENT_WEEKS_KEY)[week]?.hash);
+}
+function isWeekLocked(week=draft.week){
+ const entry=storedObject(SENT_WEEKS_KEY)[week];
+ return Boolean(entry?.hash&&entry.locked!==false);
+}
+function guardLockedWeek(){
+ if(!isWeekLocked(draft.week))return false;
+ toast('This week is sent & locked. Tap Unlock on the Timesheet to edit it.');
+ return true;
+}
+async function markWeekSent(week,sheet,locked=true){
+ const hash=await sheetFingerprint(sheet);
+ const latest=storedObject(SENT_WEEKS_KEY);
+ latest[week]={hash,locked,sentAt:new Date().toISOString()};
+ const archive=readWeekArchive();
+ for(const date of Object.keys(latest))if(date!==week&&!Object.hasOwn(archive,date))delete latest[date];
+ localStorage.setItem(SENT_WEEKS_KEY,JSON.stringify(latest));
+}
+function setWeekLocked(week,locked){
+ const latest=storedObject(SENT_WEEKS_KEY);
+ if(!latest[week])return false;
+ latest[week]={...latest[week],locked};
+ try{localStorage.setItem(SENT_WEEKS_KEY,JSON.stringify(latest));return true;}catch{return false;}
+}
+
+function previousWeekArchive(){
  const previous=new Date(draft.week+'T12:00:00Z');
  previous.setUTCDate(previous.getUTCDate()-7);
  const source=readWeekArchive()[previous.toISOString().slice(0,10)];
- if(source?.days?.length!==7)return [];
+ return source?.days?.length===7?source:null;
+}
+function previousSites(){
+ const source=previousWeekArchive();
+ if(!source)return [];
  return draft.days.map((entry,index)=>{
   if(!isWorked(index)||entry.siteAnchor||entry.siteManual||LOC_KEYS.some(key=>entry[key]))return null;
   const old=source.days[index];
@@ -2795,10 +2956,16 @@ function previousSites(){
  });
 }
 function refreshCopySites(){
- $('copyPreviousSites').hidden=!weekPicked||!previousSites().some(Boolean);
+ $('copyPreviousSites').hidden=!weekPicked||isWeekLocked(draft.week)||!previousSites().some(Boolean);
+ const copyWeekBtn=$('copyPreviousWeek');
+ if(copyWeekBtn){
+  const source=previousWeekArchive();
+  const hasPreviousData=Boolean(source&&source.days.some((d,i)=>isWorked(i,source)&&(d.job||d.town||d.site||d.amManual||d.pmManual||d.start)));
+  copyWeekBtn.hidden=!weekPicked||isWeekLocked(draft.week)||!hasPreviousData;
+ }
 }
 $('copyPreviousSites').onclick=()=>{
- if(draftToolsUnavailable())return;
+ if(guardLockedWeek()||draftToolsUnavailable())return;
  const locations=previousSites();
  const count=locations.filter(Boolean).length;
  if(!count)return;
@@ -2819,6 +2986,29 @@ $('copyPreviousSites').onclick=()=>{
  renderEditor();
  renderDraft();
  toast('Job sites copied to '+count+(count===1?' day.':' days.'));
+};
+const copyPreviousWeekBtn=$('copyPreviousWeek');
+if(copyPreviousWeekBtn)copyPreviousWeekBtn.onclick=()=>{
+ if(guardLockedWeek()||draftToolsUnavailable())return;
+ const source=previousWeekArchive();
+ if(!source)return toast('No previous week saved on this device.');
+ const hasCurrent=draft.days.some(d=>d.job||d.site||d.town||d.amManual||d.pmManual||d.tasks.length)||Boolean(draft.signature);
+ if(hasCurrent&&!confirm('Copy last week’s hours, lodge, job sites and work descriptions into this week? Existing entries will be replaced. Signature and photos are never copied.'))return;
+ const original=draft.days;
+ draft.weekTemplate=source.weekTemplate||draft.weekTemplate;
+ draft.days=source.days.map(old=>{
+  const clean=normaliseDraft({...draft,days:[old]}).days[0];
+  return {...clean,notes:''};
+ });
+ draft.signature=null;
+ cascadeLocations();
+ autoLodgeNights();
+ if(!save()){draft.days=original;return toast('Could not save the copied week.');}
+ invalidate();
+ refreshSignatureStatus();
+ renderEditor();
+ renderDraft();
+ toast('Copied last week. Check dates, hours and descriptions before sending.');
 };
 
 function storedObject(key){
@@ -2843,39 +3033,99 @@ function sentWeekControl(week,sheet){
  const status=node('small');
  const action=node('button','Mark as sent','button secondary');
  action.type='button';
+ const lockToggle=node('button','Unlock','button secondary');
+ lockToggle.type='button';
+ lockToggle.hidden=true;
+ const syncState=entry=>{
+  if(!entry?.hash){status.textContent='';action.hidden=false;action.textContent='Mark as sent';lockToggle.hidden=true;return;}
+  const locked=entry.locked!==false;
+  lockToggle.hidden=false;
+  lockToggle.textContent=locked?'Unlock':'Lock';
+  sheetFingerprint(sheet).then(hash=>{
+   const unchanged=hash===entry.hash;
+   status.textContent=unchanged?(locked?'Sent · Locked':'Sent · Unlocked'):'Edited after sending';
+   status.className=unchanged?'ws-sent-status-pill':'ws-sent-status-pill is-edited';
+   action.hidden=unchanged;
+   if(!unchanged)action.textContent='Mark updated as sent';
+   action.disabled=false;
+  }).catch(()=>{status.textContent=locked?'Sent · Locked':'Sent';action.hidden=true;});
+ };
  const sent=storedObject(SENT_WEEKS_KEY);
  if(sent[week]){
   action.disabled=true;
-  sheetFingerprint(sheet).then(hash=>{
-   const unchanged=hash===sent[week].hash;
-   status.textContent=unchanged?'Marked as sent':'Edited after sending';
-   action.hidden=unchanged;
-   action.disabled=false;
-  }).catch(()=>{status.textContent='Marked as sent';action.hidden=true;});
+  syncState(sent[week]);
  }
  action.onclick=async()=>{
   action.disabled=true;
   try{
-   const hash=await sheetFingerprint(sheet);
-   const latest=storedObject(SENT_WEEKS_KEY);
-   latest[week]={hash};
-   const archive=readWeekArchive();
-   for(const date of Object.keys(latest))if(date!==week&&!Object.hasOwn(archive,date))delete latest[date];
-   localStorage.setItem(SENT_WEEKS_KEY,JSON.stringify(latest));
-   status.textContent='Marked as sent';
-   action.hidden=true;
+   await markWeekSent(week,sheet,true);
+   syncState(storedObject(SENT_WEEKS_KEY)[week]);
+   if(week===draft.week){renderMainSheet();refreshSignatureStatus();refreshCopySites();}
    status.tabIndex=-1;
    status.focus({preventScroll:true});
   }catch{action.disabled=false;toast('Could not save the sent status.');}
  };
- row.append(status,action);
+ lockToggle.onclick=()=>{
+  const current=storedObject(SENT_WEEKS_KEY)[week];
+  if(!current)return;
+  const nextLocked=current.locked===false;
+  if(!nextLocked&&!confirm('Unlock this sent week for editing?'))return;
+  setWeekLocked(week,nextLocked);
+  syncState(storedObject(SENT_WEEKS_KEY)[week]);
+  if(week===draft.week){renderMainSheet();refreshSignatureStatus();refreshCopySites();}
+ };
+ row.append(status,action,lockToggle);
  return row;
+}
+
+function lastBackupTime(){
+ try{const v=Number(localStorage.getItem(LAST_BACKUP_KEY));return Number.isFinite(v)&&v>0?v:0;}catch{return 0;}
+}
+function formatBackupDate(ts){
+ if(!ts)return 'No backup saved yet.';
+ return 'Last backup: '+new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(ts));
+}
+function backupOverdueInfo(){
+ const archiveCount=Object.keys(readWeekArchive()).length;
+ const hasDraftData=Boolean(draft.employee||draft.foreman||draft.signature||draft.days.some(d=>d.job||d.site||d.amManual||d.pmManual||d.tasks.length));
+ if(!archiveCount&&!hasDraftData)return null;
+ const last=lastBackupTime();
+ if(!last)return {daysSince:null,label:'No backup saved yet.'};
+ const elapsed=Date.now()-last;
+ if(elapsed<BACKUP_REMINDER_MS)return null;
+ const days=Math.floor(elapsed/(24*60*60*1000));
+ return {daysSince:days,label:'Last backup was '+days+' days ago.'};
+}
+function refreshBackupReminders(){
+ const lastEl=$('backupLastDate');
+ if(lastEl)lastEl.textContent=formatBackupDate(lastBackupTime());
+ const overdue=backupOverdueInfo();
+ let dismissed=false;
+ try{dismissed=sessionStorage.getItem('spv-backup-reminder-dismissed')==='1';}catch{}
+ for(const id of ['backupReminderTools','backupReminderStart']){
+  const el=$(id);if(!el)continue;
+  if(!overdue||dismissed){el.hidden=true;el.replaceChildren();continue;}
+  el.hidden=false;
+  el.replaceChildren();
+  const text=node('span',undefined,'ws-backup-reminder-copy');
+  text.append(node('strong','Local backup reminder'),node('small',overdue.label+' Keep a copy on this device.'));
+  const actions=node('div',undefined,'ws-backup-reminder-actions');
+  const now=node('button','Back up now','button primary ws-backup-now-btn');now.type='button';
+  now.onclick=()=>$('downloadBackup').click();
+  const dismiss=node('button','Later','button secondary ws-backup-later-btn');dismiss.type='button';
+  dismiss.onclick=()=>{
+   try{sessionStorage.setItem('spv-backup-reminder-dismissed','1');}catch{}
+   refreshBackupReminders();
+  };
+  actions.append(now,dismiss);
+  el.append(text,actions);
+ }
 }
 
 function backupKeys(){
  return [KEY,WEEK_ARCHIVE_KEY,SENT_WEEKS_KEY,WORK_LIBRARY_KEY,WORK_HIDDEN_KEY,
   SITE_LIBRARY_KEY,SITE_HIDDEN_KEY,JOB_LOCATION_RECORDS_KEY,JOB_CITY_KEY,
-  RECENT_FIELDS_KEY,CLEARED_PICKER_KEY];
+  RECENT_FIELDS_KEY,CLEARED_PICKER_KEY,DEFAULT_SHIFT_KEY];
 }
 function backupDraft(sheet,week){
  if(!sheet||!validWeek(week)||sheet.week!==week||!Array.isArray(sheet.days)||sheet.days.length!==7)throw Error('Invalid week');
@@ -2907,10 +3157,17 @@ function validateBackup(data){
  const suggestions=backupRecord(stored[RECENT_FIELDS_KEY]??{});
  const cleared=backupRecord(stored[CLEARED_PICKER_KEY]??{});
  const cities=backupRecord(stored[JOB_CITY_KEY]??{});
+ const rawDef=stored[DEFAULT_SHIFT_KEY];
+ const cleanDef=rawDef&&typeof rawDef==='object'&&!Array.isArray(rawDef)?{
+  start:/^\d{2}:\d{2}$/.test(rawDef.start)?rawDef.start:'',
+  finish:/^\d{2}:\d{2}$/.test(rawDef.finish)?rawDef.finish:'',
+  break:/^\d{1,4}$/.test(String(rawDef.break??''))?String(rawDef.break):'60',
+  lodge:/^\d{1,5}(\.\d{1,2})?$/.test(String(rawDef.lodge??''))?String(rawDef.lodge):''
+ }:null;
  return {
   [KEY]:active,
   [WEEK_ARCHIVE_KEY]:archive,
-  [SENT_WEEKS_KEY]:Object.fromEntries(sent),
+  [SENT_WEEKS_KEY]:Object.fromEntries(sent.map(([w,v])=>[w,{hash:v.hash,...(typeof v.locked==='boolean'?{locked:v.locked}:{}),...(typeof v.sentAt==='string'?{sentAt:v.sentAt}:{}) }])),
   [WORK_LIBRARY_KEY]:backupStrings(stored[WORK_LIBRARY_KEY]??[],100),
   [WORK_HIDDEN_KEY]:backupStrings(stored[WORK_HIDDEN_KEY]??[],250),
   [SITE_LIBRARY_KEY]:backupSites(stored[SITE_LIBRARY_KEY]??[]),
@@ -2919,12 +3176,13 @@ function validateBackup(data){
   [JOB_CITY_KEY]:Object.fromEntries(Object.entries(cities).filter(([,town])=>typeof town==='string')),
   [RECENT_FIELDS_KEY]:Object.fromEntries(Object.entries(suggestions).filter(([,items])=>Array.isArray(items))
    .map(([key,items])=>[key,backupStrings(items,12)])),
-  [CLEARED_PICKER_KEY]:{job:backupStrings(cleared.job??[],1000),town:backupStrings(cleared.town??[],1000)}
+  [CLEARED_PICKER_KEY]:{job:backupStrings(cleared.job??[],1000),town:backupStrings(cleared.town??[],1000)},
+  [DEFAULT_SHIFT_KEY]:cleanDef
  };
 }
 
 const backupDialog=$('backupDialog');
-$('openBackup').onclick=()=>window.wsShowDialog(backupDialog);
+$('openBackup').onclick=()=>{refreshBackupReminders();window.wsShowDialog(backupDialog);};
 $('closeBackup').onclick=()=>backupDialog.close();
 $('downloadBackup').onclick=()=>{
  if(draftToolsUnavailable())return;
@@ -2940,6 +3198,12 @@ $('downloadBackup').onclick=()=>{
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  try{
+   localStorage.setItem(LAST_BACKUP_KEY,String(Date.now()));
+   sessionStorage.removeItem('spv-backup-reminder-dismissed');
+  }catch{}
+  refreshBackupReminders();
+  toast('Backup downloaded. Keep it somewhere safe.');
  }catch{toast('Could not create the backup.');}
 };
 $('restoreBackup').onclick=()=>$('backupFile').click();
@@ -3007,7 +3271,6 @@ $('openRecentWeeks').onclick=()=>{
  $('recentWeeksTitle').focus({preventScroll:true});
 };
 $('closeRecentWeeks').onclick=()=>recentWeeksDialog.close();
-function photoQuantity(count){return count+' attached '+(count===1?'photo':'photos');}
 function draftToolsUnavailable(){
  if(draftToolBusy)return true;
  if(processing||workPhotoImports){toast('Please wait while your photos are prepared.');return true;}
@@ -3040,5 +3303,5 @@ if(freshInstall||untouchedEmptyWeek)applyTemplate('standard',false);
 // pending photo operation may still need the worker's attention.
 window.wsMayReloadForUpdate=()=>!photos.some(items=>items.length)&&!processing&&!workPhotoImports&&!draftToolBusy;
 window.wsWorkPhotos.removeOldPracticePhotos().catch(err=>console.warn('Could not remove obsolete sample photos:',err));
-archiveCurrentWeek();if(window.matchMedia('(display-mode: standalone)').matches && window.matchMedia('(max-width: 600px)').matches){$('saveState').innerHTML='<span>Draft details stay on this device.</span><span>Work snaps aren\'t saved automatically.</span>';}else{$('saveState').textContent='Draft details stay on this device. Work snaps aren\'t saved automatically.';}
+archiveCurrentWeek();refreshBackupReminders();if(window.matchMedia('(display-mode: standalone)').matches && window.matchMedia('(max-width: 600px)').matches){$('saveState').innerHTML='<span>Draft details stay on this device.</span><span>Work snaps aren\'t saved automatically.</span>';}else{$('saveState').textContent='Draft details stay on this device. Work snaps aren\'t saved automatically.';}
 })();

@@ -63,13 +63,19 @@ const BLOCKED_PATHS = new Set([
   '/_worker.js',
   '/_headers',
   '/_routes.json',
-  '/metadata.json'
+  '/metadata.json',
+  '/bun.lock'
 ]);
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  if (BLOCKED_PATHS.has(req.path) || req.path.startsWith('/.')) {
+  if (
+    BLOCKED_PATHS.has(req.path) ||
+    req.path.startsWith('/.') ||
+    req.path.startsWith('/scripts/') ||
+    req.path.startsWith('/dist/')
+  ) {
     return res.status(404).send('Not found.');
   }
   next();

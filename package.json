@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js",
+    "build": "node --check server.js && node scripts/build-dist.mjs",
     "lint": "node --check server.js && node --check app.js && node --check pdf.js && node --check photo-attachments.js && node --check navigation.js && node --check desktop-layout.js && node --check ilgo-intro.js && node --check platform.js && node --check recovery.js && node --check review-notice.js && node --check update.js && node --check viewport.js"
   },
   "engines": {
