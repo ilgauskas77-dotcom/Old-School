@@ -6,6 +6,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!intro || !skip) return;
 
   const root = document.documentElement;
+  let seen = false;
+  try { seen = sessionStorage.getItem('spv-intro-seen') === '1'; } catch {}
+  if (seen) {
+    root.classList.remove('spv-intro-pending', 'spv-intro-dark');
+    intro.remove();
+    return;
+  }
+  try { sessionStorage.setItem('spv-intro-seen', '1'); } catch {}
+
   const theme = document.querySelector('meta[name="theme-color"]');
   const originalTheme = theme?.content;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.removeEventListener('keydown', handleEscape);
     root.classList.remove('spv-intro-dark');
     if (theme) theme.content = originalTheme;
-    setTimeout(() => intro.remove(), reducedMotion ? 0 : 400);
+    setTimeout(() => intro.remove(), reducedMotion ? 0 : 320);
   }
 
   function handleEscape(event) {
@@ -28,12 +37,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   skip.onclick = close;
   document.addEventListener('keydown', handleEscape);
-  timers.push(setTimeout(close, reducedMotion ? 1700 : 5100));
+  timers.push(setTimeout(close, reducedMotion ? 900 : 2100));
   if (reducedMotion) {
     intro.classList.add('flip-finished');
   } else {
-    timers.push(setTimeout(() => intro.classList.add('flip-start'), 1150));
-    timers.push(setTimeout(() => intro.classList.add('flip-finished'), 3150));
+    timers.push(setTimeout(() => intro.classList.add('flip-start'), 400));
+    timers.push(setTimeout(() => intro.classList.add('flip-finished'), 1050));
   }
 
   intro.hidden = false;

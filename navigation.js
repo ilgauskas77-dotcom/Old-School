@@ -62,6 +62,13 @@ startNamesRow.addEventListener('pointerdown',event=>{
  next.focus({preventScroll:true});
  next.setSelectionRange(next.value.length,next.value.length);
 });
+// Smooth keyboard flow: Employee -> Foreman -> Open timesheet.
+$('employee').addEventListener('keydown',event=>{
+ if(event.key==='Enter'){event.preventDefault();$('foreman').focus({preventScroll:true});}
+});
+$('foreman').addEventListener('keydown',event=>{
+ if(event.key==='Enter'){event.preventDefault();$('foreman').blur();$('detailsContinue').click();}
+});
 const workDaySelect=$('hoursTemplate');
 const workDayLabel=workDaySelect.closest('label');
 workDayLabel.firstChild.textContent='Working days';
@@ -97,6 +104,7 @@ window.wsNavigate=(next)=>{
  document.body.dataset.mobileStep=next;
  document.body.dataset.desktopStep=next;
  document.body.dataset.mobileReview='false';
+ document.documentElement.classList.remove('ws-header-hidden');
  $('pageTitle').textContent=labels[next][0];
  $('pageSubtitle').textContent=labels[next][1];
  document.querySelectorAll('[data-destination]').forEach(b=>{const on=b.dataset.destination===next;b.setAttribute('aria-current',on?'page':'false')});
@@ -201,6 +209,23 @@ viewport?.addEventListener('resize',scheduleViewport);
 window.addEventListener('orientationchange',()=>{viewportMaximum=viewport?.height||window.innerHeight;scheduleViewport()});
 document.addEventListener('focusin',()=>setTimeout(scheduleViewport,250));
 document.addEventListener('focusout',()=>setTimeout(scheduleViewport,250));
+// Auto-hide the fixed top header while scrolling down on phones to free reading space.
+{
+ let lastScrollY=window.scrollY||0,scrollTicking=false;
+ const updateHeaderVisibility=()=>{
+  scrollTicking=false;
+  const root=document.documentElement;
+  if(!matchMedia('(max-width:1023px)').matches||root.classList.contains('ws-keyboard')||document.querySelector('dialog[open]')){
+   root.classList.remove('ws-header-hidden');lastScrollY=window.scrollY||0;return;
+  }
+  const y=Math.max(0,window.scrollY||0),delta=y-lastScrollY;
+  if(y<64||delta<-12)root.classList.remove('ws-header-hidden');
+  else if(delta>18&&y>110)root.classList.add('ws-header-hidden');
+  lastScrollY=y;
+ };
+ window.addEventListener('scroll',()=>{if(!scrollTicking){scrollTicking=true;requestAnimationFrame(updateHeaderVisibility);}},{passive:true});
+ window.addEventListener('resize',updateHeaderVisibility,{passive:true});
+}
 // Each page keeps its own natural action position.
 window.wsNavigate('details');
 })();

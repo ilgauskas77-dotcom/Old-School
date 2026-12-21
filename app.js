@@ -1960,9 +1960,8 @@ function setupFieldButton(button,label,field){
  return button;
 }
 function makePdfStyleWeekOverview(){
- const page=node('section',undefined,'ws-pdf-week-overview');
+ const page=node('section',undefined,'ws-pdf-week-overview ws-week-cards-wrap');
  page.setAttribute('aria-label','Seven-day timesheet overview; tap any day to edit');
- // The yellow fields and the Check button must use exactly the same rules.
  const missingDetails=getMissingDetails(),missingByDay=DAYS.map(()=>new Set());
  const basicsMissing=new Set();
  for(const issue of missingDetails){
@@ -1970,86 +1969,92 @@ function makePdfStyleWeekOverview(){
   if(issue.kind==='basics')basicsMissing.add(issue.target);
  }
  const signatureMissing=missingDetails.some(issue=>issue.kind==='signature');
- page.append(node('h3','TIMESHEET','ws-pdf-week-heading'));
- const details=node('div',undefined,'ws-pdf-week-details');
- const detail=(label,value,missing=false,field)=>{const line=node(field?'button':'div',undefined,'ws-pdf-week-detail-line'+(missing?' ws-pdf-week-head-missing':''));line.append(node('strong',label),node('span',value));return field?setupFieldButton(line,label,field):line;};
+ const details=node('div',undefined,'ws-wc-meta');
+ const detail=(label,value,missing=false,field,onClick)=>{
+  const line=node('button',undefined,'ws-wc-meta-item'+(missing?' is-missing':''));
+  line.type='button';
+  line.append(node('span',label,'ws-wc-meta-label'),node('strong',value,'ws-wc-meta-value'));
+  if(field)setupFieldButton(line,label,field);
+  else if(onClick){line.onclick=onClick;line.setAttribute('aria-label',label+': '+value);}
+  else line.disabled=true;
+  return line;
+ };
  const chosenDate=weekPicked&&validWeek(draft.week)?new Date(draft.week+'T12:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
- const signatureLine=detail('SIGNATURE',signatureMissing?'Tap to sign':draft.signature?'Signed':'—',signatureMissing);
- if(signatureMissing){
-  signatureLine.classList.add('ws-pdf-week-signature-missing');
-  signatureLine.setAttribute('role','button');signatureLine.tabIndex=0;
-  signatureLine.setAttribute('aria-label','Foreman signature missing. Tap to sign.');
-  signatureLine.onclick=openSignatureDialog;
-  signatureLine.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openSignatureDialog();}};
- }
+ const sigLabel=signatureMissing?'Tap to sign':draft.signature?'Signed ✓':'—';
  details.append(
-  detail('EMPLOYEE NAME',draft.employee||'—',basicsMissing.has('employee'),'employee'),
+  detail('Employee',draft.employee||'Tap to enter',basicsMissing.has('employee'),'employee'),
   detail('W/C',chosenDate,basicsMissing.has('week'),'week'),
-  detail('FOREMAN NAME',draft.foreman||'—',basicsMissing.has('foreman'),'foreman'),
-  signatureLine
+  detail('Foreman',draft.foreman||'Tap to enter',basicsMissing.has('foreman'),'foreman'),
+  detail('Signature',sigLabel,signatureMissing,null,openSignatureDialog)
  );
- page.append(details,node('p','TIMESHEETS MUST BE IN THE OFFICE BY MONDAY LUNCHTIME FOLLOWING WEEK WORKED','ws-pdf-week-notice'));
- const table=node('table',undefined,'ws-pdf-week-table');
- table.setAttribute('aria-label','Timesheet for every day from Monday to Sunday');
- const columns=node('colgroup');
- for(const className of ['day','start','finish','lodge','hours','site','am','pm'])columns.append(node('col',undefined,'ws-pdf-col-'+className));
- table.append(columns);
- const header=node('thead'),headerRow=node('tr');
- for(const [title,sub] of [['',''],['START',''],['FINISH',''],['LODGE',''],['Hours',''],['JOB NO &','Site'],['Description of Work','Before break'],['Description of Work','After break']]){
-  const th=node('th');th.scope='col';th.append(node('span',title),node('small',sub));headerRow.append(th);
- }
- header.append(headerRow);table.append(header);
- const body=node('tbody'),photoBadges=[];
+ page.append(details);
+
+ const list=node('div',undefined,'ws-wc-list');
+ const photoBadges=[];
  const shortValue=value=>String(value||'').replace(/\s+/g,' ').trim();
  DAYS.forEach((dayName,index)=>{
   const dayData=draft.days[index],worked=isWorked(index),missingFields=missingByDay[index],missing=worked&&missingFields.size>0;
-  const row=node('tr',undefined,'ws-pdf-week-row'+(!worked?' ws-pdf-week-off':missing?' ws-pdf-week-incomplete':''));
-  row.dataset.day=String(index);row.tabIndex=0;row.setAttribute('role','button');
-  row.setAttribute('aria-label',dayName+' '+dateLabel(index)+(worked?(missing?', missing details':', worked'):', day off')+'. Open entire day to edit.');
-  const open=()=>{singleDayView=true;changeVisibleSheetDay(index)};
-  row.onclick=open;
-  row.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}};
-  const weekday=node('th',undefined,'ws-pdf-week-weekday');weekday.scope='row';weekday.append(node('span',dayName.slice(0,3).toUpperCase()));row.append(weekday);
-  const cell=(value,needed=false,extraClass='')=>{
-   const td=node('td',undefined,'ws-pdf-week-cell'+(needed?' ws-pdf-week-missing':'')+(extraClass?' '+extraClass:''));
-   const content=node('span',value||((needed&&worked)?'—':''),'ws-pdf-week-cell-text');td.append(content);
-   if(needed&&worked)td.title='Missing details · Tap to edit '+dayName;
-   row.append(td);return td;
-  };
+  const card=node('button',undefined,'ws-wc-day'+(!worked?' is-off':missing?' is-missing':' is-complete'));
+  card.type='button';
+  card.dataset.day=String(index);
+  card.setAttribute('aria-label',dayName+' '+dateLabel(index)+(worked?(missing?', missing details':', complete'):', day off')+'. Tap to edit.');
+  card.onclick=()=>{singleDayView=true;changeVisibleSheetDay(index)};
+
+  const head=node('div',undefined,'ws-wc-day-head');
+  const title=node('span',undefined,'ws-wc-day-title');
+  title.append(node('strong',dayName),node('small',dateLabel(index)));
+  const statusText=!worked?(index>=5?'Weekend off':'Day off'):missing?'Needs details':'Complete';
+  const badge=node('span',statusText,'ws-wc-status');
+  head.append(title,badge);
+  card.append(head);
+
   if(worked){
-   cell(dayData.start,missingFields.has('start'));
-   cell(dayData.finish,missingFields.has('finish'));
-   cell(dayData.lodge);
-   cell(dayData.hours,missingFields.has('hours'));
-   // Preserve entered details, and use only dashes for missing fields.
-   // Yellow highlighting alone explains what needs attention in Full week.
-   const jobSiteText=[dayData.job||'—',dayData.site||'—',dayData.town].filter(Boolean).join('\n');
-   cell(jobSiteText,missingFields.has('job')||missingFields.has('site'),'ws-pdf-week-site-cell');
-   for(const period of ['am','pm']){
-    const value=shortValue(premiumDescription(dayData,period));
-    const td=cell(value,missingFields.has(period+'Manual'),'ws-pdf-week-work-cell');
-    const badge=node('span',undefined,'ws-pdf-week-photo-count');badge.hidden=true;td.append(badge);photoBadges.push({index,period,badge});
-   }
-  }else{
-   for(let n=0;n<7;n++)cell(n===5?(index>=5?'WEEKEND OFF':'DAY OFF'):'',false,n>=4?'ws-pdf-week-off-work':'');
+   const metrics=node('div',undefined,'ws-wc-metrics');
+   const timeRange=(dayData.start||'—')+' – '+(dayData.finish||'—');
+   const hoursText=dayData.hours?dayData.hours+' h':'— h';
+   const lodgeText=dayData.lodge?'£'+Number(dayData.lodge).toFixed(2):'';
+   metrics.append(node('span',timeRange,'ws-wc-time'),node('strong',hoursText,'ws-wc-hours'));
+   if(lodgeText)metrics.append(node('span','Lodge '+lodgeText,'ws-wc-lodge'));
+   card.append(metrics);
+
+   const siteText=[dayData.job,dayData.site,dayData.town].filter(Boolean).join(' · ');
+   const siteLine=node('div',siteText||'Site missing — tap to add','ws-wc-site'+(missingFields.has('job')||missingFields.has('site')?' is-field-missing':''));
+   card.append(siteLine);
+
+   const amText=shortValue(premiumDescription(dayData,'am'));
+   const pmText=shortValue(premiumDescription(dayData,'pm'));
+   const work=node('div',undefined,'ws-wc-work');
+   const amLine=node('div',undefined,'ws-wc-work-row'+(missingFields.has('amManual')?' is-field-missing':''));
+   amLine.append(node('em','AM'),node('span',amText||'Missing description'));
+   const pmLine=node('div',undefined,'ws-wc-work-row'+(missingFields.has('pmManual')?' is-field-missing':''));
+   pmLine.append(node('em','PM'),node('span',pmText||'Missing description'));
+   work.append(amLine,pmLine);
+   card.append(work);
+
+   const photoChip=node('span',undefined,'ws-wc-photos');
+   photoChip.hidden=true;
+   card.append(photoChip);
+   photoBadges.push({index,badge:photoChip});
   }
-  body.append(row);
+  list.append(card);
  });
- table.append(body);
+ page.append(list);
+
  const totalHours=draft.days.reduce((sum,d,index)=>sum+(isWorked(index)?Number(d.hours)||0:0),0);
  const totalLodge=draft.days.reduce((sum,d,index)=>sum+(isWorked(index)?Number(d.lodge)||0:0),0);
- const foot=node('tfoot'),totalRow=node('tr');
- const totalLabel=node('td','Totals');totalLabel.colSpan=3;
- const lodgeTotal=node('td','£'+totalLodge.toFixed(2));
- const hoursTotal=node('td',String(Number(totalHours.toFixed(2))));
- const rest=node('td');rest.colSpan=3;
- totalRow.append(totalLabel,lodgeTotal,hoursTotal,rest);foot.append(totalRow);table.append(foot);page.append(table);
+ const totals=node('div',undefined,'ws-wc-totals');
+ totals.append(
+  node('span','Week total'),
+  node('strong',Number(totalHours.toFixed(2))+' h · Lodge £'+totalLodge.toFixed(2))
+ );
+ page.append(totals);
+
  const week=draft.week;
  Promise.resolve(window.wsWorkPhotos?.list(week)).then(records=>{
   if(!page.isConnected||draft.week!==week||!Array.isArray(records))return;
-  photoBadges.forEach(({index,period,badge})=>{
-   const count=records.filter(record=>record.day===index&&record.period===period).length;
-   if(count){badge.textContent='▣ '+count;badge.hidden=false;}
+  photoBadges.forEach(({index,badge})=>{
+   const count=records.filter(record=>record.day===index).length;
+   if(count){badge.textContent=count+(count===1?' photo attached':' photos attached');badge.hidden=false;}
   });
  }).catch(()=>{});
  return page;
@@ -2167,6 +2172,27 @@ window.wsResetTimesheetViewForNavigation=()=>{
  weekGridScroll={left:0,top:0};
  renderMainSheet();
 };
+// Swipe left/right to move between days in mobile One day view.
+(()=>{
+ const host=$('sheetMainBody');if(!host)return;
+ let startX=0,startY=0,tracking=false;
+ host.addEventListener('touchstart',event=>{
+  tracking=false;
+  if(!singleDayView||!window.matchMedia('(max-width:1023px)').matches||event.touches.length!==1)return;
+  if(document.querySelector('dialog[open]'))return;
+  if(event.target.closest('input,textarea,select,.ws-sheet-week-strip,.ws-time-wheel'))return;
+  startX=event.touches[0].clientX;startY=event.touches[0].clientY;tracking=true;
+ },{passive:true});
+ host.addEventListener('touchend',event=>{
+  if(!tracking||!singleDayView||!event.changedTouches.length)return;
+  tracking=false;
+  const dx=event.changedTouches[0].clientX-startX;
+  const dy=event.changedTouches[0].clientY-startY;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  const target=dx<0?visibleSheetDay+1:visibleSheetDay-1;
+  if(target>=0&&target<DAYS.length)changeVisibleSheetDay(target);
+ },{passive:true});
+})();
 function validateTimesheet(){
  cascadeLocations();
  if(!getMissingDetails().length)return true;

@@ -5,9 +5,13 @@ if (/iPhone/i.test(navigator.userAgent) &&
 }
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('ws-android');
 
-// Show the intro cover in the first paint, before the deferred app scripts run.
+// Show the intro cover only on the first open of a session, before deferred scripts run.
 {
-  const root = document.documentElement;
-  root.classList.add('spv-intro-pending');
-  setTimeout(() => root.classList.remove('spv-intro-pending'), 7000);
+  let seen = false;
+  try { seen = sessionStorage.getItem('spv-intro-seen') === '1'; } catch {}
+  if (!seen) {
+    const root = document.documentElement;
+    root.classList.add('spv-intro-pending');
+    setTimeout(() => root.classList.remove('spv-intro-pending'), 4000);
+  }
 }

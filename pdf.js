@@ -1,6 +1,27 @@
 'use strict';
+// Lazy-load heavy PDF libraries only when Preview or Save/Send is requested.
+let wsPdfLibsPromise=null;
+window.wsEnsurePdfLibraries=function(){
+  if(window.PDFLib&&window.fontkit)return Promise.resolve();
+  if(wsPdfLibsPromise)return wsPdfLibsPromise;
+  const loadScript=src=>new Promise((resolve,reject)=>{
+    const existing=document.querySelector(`script[src="${src}"]`);
+    if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(Error('Could not load '+src)),{once:true});return;}
+    const script=document.createElement('script');
+    script.src=src;script.async=true;
+    script.onload=resolve;
+    script.onerror=()=>reject(Error('Could not load '+src));
+    document.head.append(script);
+  });
+  wsPdfLibsPromise=Promise.all([
+    window.PDFLib?Promise.resolve():loadScript('vendor/pdf-lib.min.js'),
+    window.fontkit?Promise.resolve():loadScript('vendor/fontkit.min.js')
+  ]).catch(err=>{wsPdfLibsPromise=null;throw err});
+  return wsPdfLibsPromise;
+};
 // Use the original SPV Timesheet Online A4 PDF template and layout.
 window.createPhotoTimesheetPDF=async function(draft,trade){
+  await window.wsEnsurePdfLibraries();
   if(!window.PDFLib||!window.fontkit)throw Error('PDF library unavailable. Refresh the page.');
   const paths=['assets/SPV-Blank-Timesheet.pdf','assets/font-regular.otf','assets/font-bold.otf','assets/layout.json'];
   const buffers=await Promise.all(paths.map(async p=>{const r=await fetch(p);if(!r.ok)throw Error('Could not load the original SPV Timesheet template.');return new Uint8Array(await r.arrayBuffer())}));

@@ -1,0 +1,8 @@
+{
+  "name": "Old School Time… sheet",
+  "description": "Create a weekly timesheet with optional photos attached to each morning or afternoon.",
+  "requestFramePermissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

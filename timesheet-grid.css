@@ -1107,3 +1107,453 @@ html[data-theme="dark"] body[data-page="week"] #sheetMainBody .ws-single-day .ws
   color: #aebbc9 !important;
   -webkit-text-fill-color: #aebbc9 !important;
 }
+
+/* =====================================================================
+   MOBILE OPTIMIZATIONS
+   ===================================================================== */
+
+/* 1. Auto-hide fixed header on scroll down (phones/tablets) to free space */
+@media (max-width: 1023px) {
+  html body[data-page] header {
+    transition: transform 0.22s ease;
+    will-change: transform;
+  }
+  html.ws-header-hidden body[data-page] header {
+    transform: translateY(-105%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body[data-page] header { transition: none; }
+}
+
+/* 2. Slimmer fixed bottom chrome & compact Start hero on short screens */
+@media (max-width: 1023px) {
+  html body[data-page] .bottom-nav {
+    padding-top: 5px;
+    padding-bottom: calc(5px + env(safe-area-inset-bottom));
+  }
+  html body[data-page] .bottom-nav button {
+    min-height: 46px;
+    gap: 2px;
+  }
+  html body[data-page=week] #wsTestMobileFooter:not([hidden]) {
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    padding-block: 6px;
+  }
+  html body[data-page=week]:has(#wsTestMobileFooter:not([hidden])) main {
+    padding-bottom: calc(144px + env(safe-area-inset-bottom)) !important;
+  }
+  html body[data-page=week][data-sheet-view=full-week-overview] main {
+    padding-bottom: calc(148px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (max-width: 600px) and (max-height: 780px) {
+  html body[data-page=details] .details-intro {
+    min-height: 92px !important;
+    padding-block: 10px !important;
+    margin-bottom: 10px !important;
+  }
+  html body[data-page=details] .page-heading {
+    margin-bottom: 8px !important;
+  }
+  html body[data-page=details] .basics {
+    padding: 14px !important;
+  }
+}
+
+/* 3. Minimum 44x44px touch targets across interactive controls */
+@media (max-width: 1023px) {
+  html body[data-page] .header-actions button {
+    min-height: 42px !important;
+    min-width: 44px;
+    padding-inline: 12px !important;
+  }
+  .ws-visible-version {
+    min-height: 44px;
+    padding-inline: 18px;
+  }
+  html body[data-page] .ws-edit-table td.ws-grid-photo-cell .ws-work-photo-badge,
+  #sheetMainBody .ws-single-day .ws-day-work-actions .ws-work-photo-badge {
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .ws-work-entry-more {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .ws-picker-search-close {
+    width: 40px;
+    height: 40px;
+    top: 6px;
+  }
+  .ws-photo-gallery-item button {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  #sheetMainBody .ws-sheet-title-row .ws-grid-edit-setup {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  html body[data-page] #wsFieldPicker.ws-work-composer-dialog .ws-picker-head button,
+  html body[data-page] #wsLinkedLocationPicker.ws-work-composer-dialog .ws-picker-head button {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .ws-single-day .ws-edit-table .ws-grid-worked {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+  #sheetMainBody .ws-grid-name-dash {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* 4. Larger, easier-to-snap time picker wheel for thumbs */
+@media (max-width: 1023px) {
+  .ws-time-wheel {
+    --wheel-row: 44px;
+    width: 138px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px #10203038;
+  }
+  .ws-time-wheel.ws-choice-text {
+    width: 176px;
+  }
+  .ws-time-wheel-option {
+    font-size: 18px;
+    font-weight: 550;
+  }
+  .ws-time-wheel-option.is-centered {
+    font-weight: 800;
+  }
+}
+
+/* 5. Readable weekday strip on narrow phones (<=380px) */
+@media (max-width: 380px) {
+  .ws-sheet-week-strip {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .ws-sheet-week-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .ws-sheet-week-strip .ws-test-day-tab {
+    flex: 0 0 50px;
+    min-height: 58px;
+    font-size: 12px;
+    scroll-snap-align: start;
+  }
+  .ws-sheet-week-strip .ws-test-day-tab .ws-test-day-date {
+    font-size: 14px;
+  }
+}
+
+/* 6. Readable mobile Full-Week day summary cards (light & dark mode) */
+#sheetMainBody .ws-pdf-week-overview.ws-week-cards-wrap {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 2px 0 4px !important;
+  overflow: visible !important;
+}
+.ws-wc-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#sheetMainBody .ws-week-cards-wrap .ws-wc-meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 9px 11px;
+  border: 1px solid var(--nav-line);
+  border-radius: 11px;
+  background: var(--nav-bg);
+  color: var(--nav-ink);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#sheetMainBody .ws-week-cards-wrap .ws-wc-meta-item.is-missing {
+  background: #fff2c6;
+  border-color: #d6a83a;
+  color: #5b3c00;
+}
+.ws-wc-meta-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+.ws-wc-meta-value {
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.ws-wc-list {
+  display: grid;
+  gap: 9px;
+}
+.ws-wc-day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1.5px solid var(--nav-line);
+  border-radius: 13px;
+  background: var(--nav-card);
+  color: var(--nav-ink);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ws-wc-day:active {
+  transform: scale(0.99);
+}
+.ws-wc-day.is-complete {
+  border-left: 5px solid #1f8355;
+}
+.ws-wc-day.is-missing {
+  border-color: #d4a644;
+  border-left: 5px solid #c98a1c;
+  background: #fffaf0;
+}
+.ws-wc-day.is-off {
+  background: var(--nav-bg);
+  opacity: 0.85;
+  padding-block: 10px;
+}
+.ws-wc-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ws-wc-day-title {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+.ws-wc-day-title strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+.ws-wc-day-title small {
+  font-size: 13px;
+  color: var(--nav-muted);
+}
+.ws-wc-status {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.ws-wc-day.is-complete .ws-wc-status {
+  background: #ddf4e7;
+  color: #145c39;
+}
+.ws-wc-day.is-missing .ws-wc-status {
+  background: #ffedb5;
+  color: #62420e;
+}
+.ws-wc-day.is-off .ws-wc-status {
+  background: #e5eaf0;
+  color: #425060;
+}
+.ws-wc-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ws-wc-time {
+  color: var(--nav-muted);
+  font-weight: 600;
+}
+.ws-wc-hours {
+  font-size: 15px;
+  font-weight: 800;
+}
+.ws-wc-lodge {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--nav-accent);
+}
+.ws-wc-site {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.ws-wc-work {
+  display: grid;
+  gap: 4px;
+}
+.ws-wc-work-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.ws-wc-work-row em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--nav-muted);
+}
+.ws-wc-work-row span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ws-wc-site.is-field-missing,
+.ws-wc-work-row.is-field-missing span {
+  color: #7a5200;
+  font-weight: 700;
+}
+.ws-wc-photos {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e4f0ff;
+  color: #1f5590;
+  font-size: 12px;
+  font-weight: 750;
+}
+.ws-wc-totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: #233344;
+  color: #fff;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.ws-wc-totals span {
+  font-weight: 600;
+  opacity: 0.9;
+}
+.ws-wc-totals strong {
+  font-weight: 850;
+}
+
+/* Dark theme contrast for Full-Week cards */
+html[data-theme="dark"] #sheetMainBody .ws-week-cards-wrap .ws-wc-meta-item.is-missing {
+  background: #4e3b17;
+  border-color: #d6a648;
+  color: #ffedb8;
+}
+html[data-theme="dark"] .ws-wc-day.is-missing {
+  background: #362d1c;
+  border-color: #c9973e;
+}
+html[data-theme="dark"] .ws-wc-day.is-complete .ws-wc-status {
+  background: #174030;
+  color: #c8f9e0;
+}
+html[data-theme="dark"] .ws-wc-day.is-missing .ws-wc-status {
+  background: #594115;
+  color: #ffebb0;
+}
+html[data-theme="dark"] .ws-wc-day.is-off .ws-wc-status {
+  background: #323c48;
+  color: #d6dde6;
+}
+html[data-theme="dark"] .ws-wc-site.is-field-missing,
+html[data-theme="dark"] .ws-wc-work-row.is-field-missing span {
+  color: #ffd985;
+}
+html[data-theme="dark"] .ws-wc-photos {
+  background: #284260;
+  color: #cfe4ff;
+}
+html[data-theme="dark"] .ws-wc-totals {
+  background: #2c4054;
+  border: 1px solid #4f6780;
+}
+
+/* 7. More spacious mobile signature dialog with landscape tip */
+.ws-rotate-tip {
+  display: none;
+}
+@media (max-width: 1023px) {
+  #signatureDialog[open] {
+    width: calc(100vw - 16px);
+    max-width: 720px;
+    padding: 16px;
+    border-radius: 18px;
+  }
+  #signatureDialog .spv-signature-pad canvas {
+    width: 100%;
+    height: clamp(190px, 34dvh, 280px);
+    touch-action: none;
+  }
+  #signatureDialog .signature-dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  #signatureDialog .signature-dialog-actions .button {
+    min-height: 50px !important;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .ws-rotate-tip {
+    display: inline;
+    font-weight: 600;
+  }
+}
+
+/* 8. Lighter rendering & stronger outdoor contrast on phones (reduce blur) */
+@media (max-width: 600px) {
+  .ws-picker-composer,
+  .ws-location-mini-pill,
+  .ws-version-dialog::backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .ws-picker-composer {
+    background: #eef3f8 !important;
+    border-color: #b7c6d6 !important;
+  }
+  .ws-location-mini-pill {
+    background: #eef3f8 !important;
+  }
+}
+

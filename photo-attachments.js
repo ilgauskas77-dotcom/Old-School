@@ -75,6 +75,7 @@
  async function album(week,employee){
   const rows=(await list(week)).sort((first,second)=>first.day-second.day);
   if(!rows.length)return null;
+  await window.wsEnsurePdfLibraries?.();
   if(!window.PDFLib)throw Error('PDF library unavailable. Refresh the page.');
   const pdf=await PDFLib.PDFDocument.create();
   const regular=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
